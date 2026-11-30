@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hypertrophy Tracker</title>
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b1117">
-  
+  <meta name="theme-color" content="#0b1117">
   <style>
     :root {
       --bg: #0b1120;
@@ -683,7 +682,7 @@
             </div>
             <div>
               <div id="timer-digits" class="timer-digits">02:30</div>
-              <div id="timer-label" class="timer-label">Starts on any Done tap</div>
+              <div id="timer-label" class="timer-label">Auto: 15s switch / full round</div>
             </div>
           </div>
 
@@ -726,46 +725,47 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & INITIAL ROUTINE DATA
+    // 1. CONSTANTS & UPDATED ROUTINE DATA (ALL FINAL SUPERSETS = 3 SETS)
     // =========================================================================
-    const STORAGE_KEY = 'hypertrophy_tracker_v4';
+    const STORAGE_KEY = 'hypertrophy_tracker_v5';
+    const PREV_STORAGE_KEYS = ['hypertrophy_tracker_v4', 'hypertrophy_tracker_v3'];
     const SPLITS = ['Lower A (Fri)', 'Upper A (Mon)', 'Upper B (Alt)', 'Lower B (Alt)'];
-    const AUTO_MODES = ['all', 'full', 'end']; // 'all' = 15s transition + full round end, 'full' = full rest every set, 'end' = round end only
+    const AUTO_MODES = ['all', 'full', 'end'];
 
     const DEFAULT_ROUTINE = [
       // Lower A (Fri)
-      { id: 'la_1', session: 'Lower A (Fri)', name: 'Barbell Back Squat', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 180, starterWeight: 60.0 },
-      { id: 'la_2', session: 'Lower A (Fri)', name: 'Lying Bench Leg Raises', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 10, maxReps: 15, step: 0, restSec: 180, starterWeight: 0.0 },
-      { id: 'la_3', session: 'Lower A (Fri)', name: 'Barbell Romanian Deadlift (RDL)', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 150, starterWeight: 60.0 },
-      { id: 'la_4', session: 'Lower A (Fri)', name: 'Bench Leg Curl Attachment', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 15, step: 2.5, restSec: 150, starterWeight: 15.0 },
-      { id: 'la_5', session: 'Lower A (Fri)', name: 'Bulgarian Split Squat (DB)', location: 'Downstairs', block: 'Superset C1', sets: 2, minReps: 8, maxReps: 12, step: 2.0, restSec: 120, starterWeight: 12.5 },
-      { id: 'la_6', session: 'Lower A (Fri)', name: 'Standing Single-Leg Calf Raise', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 12, maxReps: 16, step: 2.0, restSec: 120, starterWeight: 15.0 },
+      { id: 'la_1', session: 'Lower A (Fri)', name: 'Barbell Back Squat', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 15, roundRestSec: 180, starterWeight: 60.0 },
+      { id: 'la_2', session: 'Lower A (Fri)', name: 'Lying Bench Leg Raises', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 10, maxReps: 15, step: 0, restSec: 180, roundRestSec: 180, starterWeight: 0.0 },
+      { id: 'la_3', session: 'Lower A (Fri)', name: 'Barbell Romanian Deadlift (RDL)', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 15, roundRestSec: 150, starterWeight: 60.0 },
+      { id: 'la_4', session: 'Lower A (Fri)', name: 'Bench Leg Curl Attachment', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 15, step: 2.5, restSec: 150, roundRestSec: 150, starterWeight: 15.0 },
+      { id: 'la_5', session: 'Lower A (Fri)', name: 'Bulgarian Split Squat (DB)', location: 'Downstairs', block: 'Superset C1', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 15, roundRestSec: 120, starterWeight: 12.5 },
+      { id: 'la_6', session: 'Lower A (Fri)', name: 'Standing Single-Leg Calf Raise', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 12, maxReps: 16, step: 2.0, restSec: 120, roundRestSec: 120, starterWeight: 15.0 },
 
       // Upper A (Mon)
-      { id: 'ua_1', session: 'Upper A (Mon)', name: 'Weighted / Bodyweight Chin-Ups', location: 'Upstairs', block: 'Block 1 (Solo)', sets: 3, minReps: 6, maxReps: 10, step: 1.25, restSec: 180, starterWeight: 0.0 },
-      { id: 'ua_2', session: 'Upper A (Mon)', name: 'Barbell Flat Bench Press', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 180, starterWeight: 62.5 },
-      { id: 'ua_3', session: 'Upper A (Mon)', name: 'Single-Arm Dumbbell Row on a Flat Bench', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 180, starterWeight: 31.0 },
-      { id: 'ua_4', session: 'Upper A (Mon)', name: 'Standing Barbell Overhead Press', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 120, starterWeight: 35.0 },
-      { id: 'ua_5', session: 'Upper A (Mon)', name: 'Standing Bent-Over Dumbbell Rear Delt Raises', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 14, step: 1.0, restSec: 120, starterWeight: 6.0 },
-      { id: 'ua_6', session: 'Upper A (Mon)', name: 'Dumbbell Bicep Curls', location: 'Downstairs', block: 'Superset C1', sets: 2, minReps: 10, maxReps: 14, step: 1.0, restSec: 90, starterWeight: 13.5 },
-      { id: 'ua_7', session: 'Upper A (Mon)', name: 'Lying DB Skullcrushers (Flat Bench)', location: 'Downstairs', block: 'Superset C2', sets: 2, minReps: 10, maxReps: 14, step: 1.0, restSec: 90, starterWeight: 11.0 },
+      { id: 'ua_1', session: 'Upper A (Mon)', name: 'Weighted / Bodyweight Chin-Ups', location: 'Upstairs', block: 'Block 1 (Solo)', sets: 3, minReps: 6, maxReps: 10, step: 1.25, restSec: 180, roundRestSec: 180, starterWeight: 0.0 },
+      { id: 'ua_2', session: 'Upper A (Mon)', name: 'Barbell Flat Bench Press', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 15, roundRestSec: 180, starterWeight: 62.5 },
+      { id: 'ua_3', session: 'Upper A (Mon)', name: 'Single-Arm Dumbbell Row on a Flat Bench', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 180, roundRestSec: 180, starterWeight: 31.0 },
+      { id: 'ua_4', session: 'Upper A (Mon)', name: 'Standing Barbell Overhead Press', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 6, maxReps: 10, step: 2.5, restSec: 15, roundRestSec: 120, starterWeight: 35.0 },
+      { id: 'ua_5', session: 'Upper A (Mon)', name: 'Standing Bent-Over Dumbbell Rear Delt Raises', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 14, step: 1.0, restSec: 120, roundRestSec: 120, starterWeight: 6.0 },
+      { id: 'ua_6', session: 'Upper A (Mon)', name: 'Dumbbell Bicep Curls', location: 'Downstairs', block: 'Superset C1', sets: 3, minReps: 10, maxReps: 14, step: 1.0, restSec: 15, roundRestSec: 120, starterWeight: 13.5 },
+      { id: 'ua_7', session: 'Upper A (Mon)', name: 'Lying DB Skullcrushers (Flat Bench)', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 10, maxReps: 14, step: 1.0, restSec: 120, roundRestSec: 120, starterWeight: 11.0 },
 
       // Upper B (Alt)
-      { id: 'ub_1', session: 'Upper B (Alt)', name: 'Neutral / Overhand Pull-Ups', location: 'Upstairs', block: 'Block 1 (Solo)', sets: 3, minReps: 6, maxReps: 10, step: 1.25, restSec: 180, starterWeight: 0.0 },
-      { id: 'ub_2', session: 'Upper B (Alt)', name: 'Flat Dumbbell Bench Press', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 180, starterWeight: 22.5 },
-      { id: 'ub_3', session: 'Upper B (Alt)', name: 'Barbell Bent-Over Row', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 180, starterWeight: 50.0 },
-      { id: 'ub_4', session: 'Upper B (Alt)', name: 'Half-Kneeling Single-Arm DB Press', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 120, starterWeight: 15.0 },
-      { id: 'ub_5', session: 'Upper B (Alt)', name: 'Dumbbell Lateral Raises', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 12, maxReps: 16, step: 1.0, restSec: 120, starterWeight: 7.5 },
-      { id: 'ub_6', session: 'Upper B (Alt)', name: 'Hammer Curls (DB)', location: 'Downstairs', block: 'Superset C1', sets: 2, minReps: 10, maxReps: 14, step: 1.0, restSec: 90, starterWeight: 13.5 },
-      { id: 'ub_7', session: 'Upper B (Alt)', name: 'Close-Grip Barbell Bench Press', location: 'Downstairs', block: 'Superset C2', sets: 2, minReps: 8, maxReps: 12, step: 2.5, restSec: 90, starterWeight: 45.0 },
+      { id: 'ub_1', session: 'Upper B (Alt)', name: 'Neutral / Overhand Pull-Ups', location: 'Upstairs', block: 'Block 1 (Solo)', sets: 3, minReps: 6, maxReps: 10, step: 1.25, restSec: 180, roundRestSec: 180, starterWeight: 0.0 },
+      { id: 'ub_2', session: 'Upper B (Alt)', name: 'Flat Dumbbell Bench Press', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 15, roundRestSec: 180, starterWeight: 22.5 },
+      { id: 'ub_3', session: 'Upper B (Alt)', name: 'Barbell Bent-Over Row', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 180, roundRestSec: 180, starterWeight: 50.0 },
+      { id: 'ub_4', session: 'Upper B (Alt)', name: 'Half-Kneeling Single-Arm DB Press', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.0, restSec: 15, roundRestSec: 120, starterWeight: 15.0 },
+      { id: 'ub_5', session: 'Upper B (Alt)', name: 'Dumbbell Lateral Raises', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 12, maxReps: 16, step: 1.0, restSec: 120, roundRestSec: 120, starterWeight: 7.5 },
+      { id: 'ub_6', session: 'Upper B (Alt)', name: 'Hammer Curls (DB)', location: 'Downstairs', block: 'Superset C1', sets: 3, minReps: 10, maxReps: 14, step: 1.0, restSec: 15, roundRestSec: 120, starterWeight: 13.5 },
+      { id: 'ub_7', session: 'Upper B (Alt)', name: 'Close-Grip Barbell Bench Press', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 120, roundRestSec: 120, starterWeight: 45.0 },
 
       // Lower B (Alt)
-      { id: 'lb_1', session: 'Lower B (Alt)', name: 'Conventional Barbell Deadlift', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 5, maxReps: 8, step: 2.5, restSec: 180, starterWeight: 80.0 },
-      { id: 'lb_2', session: 'Lower B (Alt)', name: 'Banded Pallof Press / Dead Bugs', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 10, maxReps: 15, step: 0, restSec: 180, starterWeight: 0.0 },
-      { id: 'lb_3', session: 'Lower B (Alt)', name: 'Barbell Front Squat / Goblet Squat', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 150, starterWeight: 40.0 },
-      { id: 'lb_4', session: 'Lower B (Alt)', name: 'Bench Leg Extension / Leg Curl', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 15, step: 2.5, restSec: 150, starterWeight: 15.0 },
-      { id: 'lb_5', session: 'Lower B (Alt)', name: 'Dumbbell Reverse Lunges', location: 'Downstairs', block: 'Superset C1', sets: 2, minReps: 10, maxReps: 14, step: 2.0, restSec: 120, starterWeight: 12.5 },
-      { id: 'lb_6', session: 'Lower B (Alt)', name: 'Standing Calf Raises (Barbell/DB)', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 12, maxReps: 16, step: 2.0, restSec: 120, starterWeight: 20.0 }
+      { id: 'lb_1', session: 'Lower B (Alt)', name: 'Conventional Barbell Deadlift', location: 'Downstairs', block: 'Superset A1', sets: 3, minReps: 5, maxReps: 8, step: 2.5, restSec: 15, roundRestSec: 180, starterWeight: 80.0 },
+      { id: 'lb_2', session: 'Lower B (Alt)', name: 'Weighted Russian Twists / DB Side Bends', location: 'Downstairs', block: 'Superset A2', sets: 3, minReps: 10, maxReps: 15, step: 2.0, restSec: 180, roundRestSec: 180, starterWeight: 10.0 },
+      { id: 'lb_3', session: 'Lower B (Alt)', name: 'Barbell Front Squat / Goblet Squat', location: 'Downstairs', block: 'Superset B1', sets: 3, minReps: 8, maxReps: 12, step: 2.5, restSec: 15, roundRestSec: 150, starterWeight: 40.0 },
+      { id: 'lb_4', session: 'Lower B (Alt)', name: 'Bench Leg Extension / Leg Curl', location: 'Downstairs', block: 'Superset B2', sets: 3, minReps: 10, maxReps: 15, step: 2.5, restSec: 150, roundRestSec: 150, starterWeight: 15.0 },
+      { id: 'lb_5', session: 'Lower B (Alt)', name: 'Dumbbell Reverse Lunges', location: 'Downstairs', block: 'Superset C1', sets: 3, minReps: 10, maxReps: 14, step: 2.0, restSec: 15, roundRestSec: 120, starterWeight: 12.5 },
+      { id: 'lb_6', session: 'Lower B (Alt)', name: 'Standing Calf Raises (Barbell/DB)', location: 'Downstairs', block: 'Superset C2', sets: 3, minReps: 12, maxReps: 16, step: 2.0, restSec: 120, roundRestSec: 120, starterWeight: 20.0 }
     ];
 
     const SEED_HISTORY = [
@@ -787,13 +787,13 @@
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE & STORAGE
+    // 2. APPLICATION STATE & STORAGE (AUTO-MIGRATES ANY NEW LOGS FROM V4)
     // =========================================================================
     let state = {
       activeTab: 'workout',
       selectedSplit: 'Lower A (Fri)',
       lowSleep: false,
-      autoMode: 'all', // 'all' | 'full' | 'end'
+      autoMode: 'all',
       routine: [],
       history: [],
       drafts: {}
@@ -802,7 +802,7 @@
     let timerHandle = null;
     let timerRemaining = 150;
     let timerTotal = 150;
-    let timerStatus = 'idle'; // 'idle' | 'running' | 'paused'
+    let timerStatus = 'idle';
     let pendingModalAction = null;
 
     function deepCopy(obj) {
@@ -823,13 +823,33 @@
           state.drafts = parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {};
           return;
         }
+
+        // Check previous storage version to preserve any user-logged sessions while applying updated routine defaults
+        let migratedHistory = deepCopy(SEED_HISTORY);
+        for (const oldKey of PREV_STORAGE_KEYS) {
+          const oldRaw = localStorage.getItem(oldKey);
+          if (oldRaw) {
+            const oldParsed = JSON.parse(oldRaw);
+            if (Array.isArray(oldParsed.history) && oldParsed.history.length > 0) {
+              migratedHistory = oldParsed.history;
+            }
+            state.selectedSplit = SPLITS.includes(oldParsed.selectedSplit) ? oldParsed.selectedSplit : 'Lower A (Fri)';
+            state.lowSleep = Boolean(oldParsed.lowSleep);
+            state.autoMode = AUTO_MODES.includes(oldParsed.autoMode) ? oldParsed.autoMode : 'all';
+            break;
+          }
+        }
+
+        state.routine = deepCopy(DEFAULT_ROUTINE);
+        state.history = migratedHistory;
+        state.drafts = {};
+        saveState();
       } catch (err) {
-        // Fallback to default seed
+        state.routine = deepCopy(DEFAULT_ROUTINE);
+        state.history = deepCopy(SEED_HISTORY);
+        state.drafts = {};
+        saveState();
       }
-      state.routine = deepCopy(DEFAULT_ROUTINE);
-      state.history = deepCopy(SEED_HISTORY);
-      state.drafts = {};
-      saveState();
     }
 
     function saveState() {
@@ -866,7 +886,8 @@
 
     function computeExerciseTarget(exercise) {
       const last = getLastLogForExercise(exercise);
-      const targetSets = state.lowSleep ? Math.max(2, exercise.sets - 1) : exercise.sets;
+      const baseSets = Number(exercise.sets) || 3;
+      const targetSets = state.lowSleep ? Math.max(2, baseSets - 1) : baseSets;
 
       if (!last) {
         return {
@@ -975,7 +996,7 @@
           osc.stop(ctx.currentTime + idx * 0.16 + 0.26);
         });
       } catch (e) {
-        // Audio blocked by browser policy until user interaction
+        // Ignore audio policy restrictions before user interaction
       }
     }
 
@@ -1040,7 +1061,7 @@
       renderTimer();
       const desc = {
         all: 'Auto: All (15s superset switch / full round rest)',
-        full: 'Auto: Full (full exercise rest on every set)',
+        full: 'Auto: Full (full round rest on every set)',
         end: 'Auto: End (timer only on round-ending sets)'
       };
       showToast(desc[state.autoMode]);
@@ -1159,18 +1180,19 @@
 
         const isFirstPair = /Superset [ABC]1/i.test(ex.block);
         const isRoundEnd = /Block 1|Superset [ABC]2/i.test(ex.block) || !isFirstPair;
-        const fullRest = Number(ex.restSec) > 0 ? Number(ex.restSec) : 150;
+        const switchRest = Number(ex.restSec) > 0 ? Number(ex.restSec) : 15;
+        const fullRoundRest = Number(ex.roundRestSec) > 0 ? Number(ex.roundRestSec) : (Number(ex.restSec) > 15 ? Number(ex.restSec) : 150);
 
         if (state.autoMode === 'all') {
           if (isFirstPair) {
-            startTimer(15, `Switch → ${ex.block.replace('1', '2')}`);
+            startTimer(switchRest, `Switch → ${ex.block.replace('1', '2')}`);
           } else {
-            startTimer(fullRest, `${ex.name}`);
+            startTimer(fullRoundRest, `${ex.name}`);
           }
         } else if (state.autoMode === 'full') {
-          startTimer(fullRest, `${ex.name}`);
+          startTimer(fullRoundRest, `${ex.name}`);
         } else if (state.autoMode === 'end' && isRoundEnd) {
-          startTimer(fullRest, `${ex.name}`);
+          startTimer(fullRoundRest, `${ex.name}`);
         }
       }
     }
@@ -1210,7 +1232,6 @@
         entries
       });
 
-      // Clear drafts for this split so next session builds fresh calculated targets
       exercises.forEach(ex => {
         delete state.drafts[ex.id];
       });
@@ -1280,6 +1301,7 @@
         const locClass = ex.location.toLowerCase() === 'upstairs' ? 'upstairs' : 'downstairs';
         const promptClass = target.promptType === 'add' ? '' : target.promptType === 'maintain' ? 'maintain' : 'push';
         const weightStep = ex.step > 0 ? ex.step : 1.25;
+        const quickRest = Number(ex.restSec) || 150;
 
         const setsHtml = rows.map((row, idx) => `
           <div class="set-row ${row.done ? 'done' : ''}">
@@ -1318,8 +1340,8 @@
                 <div class="ex-title">${ex.name}</div>
                 <div class="ex-meta">${target.lastSummary}</div>
               </div>
-              <button type="button" class="t-btn" onclick="startTimer(${ex.restSec || 150}, '${ex.name.replace(/'/g, "\\'")}')">
-                ⏱ ${ex.restSec || 150}s
+              <button type="button" class="t-btn" onclick="startTimer(${quickRest}, '${ex.name.replace(/'/g, "\\'")}')">
+                ⏱ ${quickRest}s
               </button>
             </div>
 
@@ -1362,7 +1384,7 @@
         let totalVolume = 0;
         const lines = (item.entries || []).map(entry => {
           const repsSum = (entry.reps || []).reduce((a, b) => a + Number(b), 0);
-          const effWeight = Number(entry.weight) > 0 ? Number(entry.weight) : 75; // bodyweight equivalent for volume estimate
+          const effWeight = Number(entry.weight) > 0 ? Number(entry.weight) : 75;
           totalVolume += Math.round(effWeight * repsSum);
           return `
             <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(39,53,84,0.5);font-size:12px;">
@@ -1421,6 +1443,14 @@
                 </select>
               </div>
               <div>
+                <label class="field-label">Sets</label>
+                <input type="number" min="1" max="6" class="text-input" value="${ex.sets || 3}" onchange="updateRoutineField('${ex.id}', 'sets', Number(this.value))" />
+              </div>
+              <div>
+                <label class="field-label">Weight Step (kg)</label>
+                <input type="number" step="0.25" class="text-input" value="${ex.step}" onchange="updateRoutineField('${ex.id}', 'step', Number(this.value))" />
+              </div>
+              <div>
                 <label class="field-label">Min Reps</label>
                 <input type="number" class="text-input" value="${ex.minReps}" onchange="updateRoutineField('${ex.id}', 'minReps', Number(this.value))" />
               </div>
@@ -1429,12 +1459,12 @@
                 <input type="number" class="text-input" value="${ex.maxReps}" onchange="updateRoutineField('${ex.id}', 'maxReps', Number(this.value))" />
               </div>
               <div>
-                <label class="field-label">Weight Step (kg)</label>
-                <input type="number" step="0.25" class="text-input" value="${ex.step}" onchange="updateRoutineField('${ex.id}', 'step', Number(this.value))" />
+                <label class="field-label">Set Timer (sec)</label>
+                <input type="number" step="5" class="text-input" value="${ex.restSec}" onchange="updateRoutineField('${ex.id}', 'restSec', Number(this.value))" />
               </div>
               <div>
-                <label class="field-label">Rest Timer (sec)</label>
-                <input type="number" step="15" class="text-input" value="${ex.restSec}" onchange="updateRoutineField('${ex.id}', 'restSec', Number(this.value))" />
+                <label class="field-label">Round Rest (sec)</label>
+                <input type="number" step="15" class="text-input" value="${ex.roundRestSec || ex.restSec}" onchange="updateRoutineField('${ex.id}', 'roundRestSec', Number(this.value))" />
               </div>
             </div>
           </div>
@@ -1448,6 +1478,9 @@
       const ex = state.routine.find(item => item.id === exId);
       if (!ex) return;
       ex[key] = val;
+      if (key === 'sets') {
+        delete state.drafts[exId];
+      }
       saveState();
       showToast('Routine updated');
     }
@@ -1548,6 +1581,7 @@
     function confirmResetRoutine() {
       openModal('Reset Routine?', 'Restore default Upper/Lower exercises and rep ranges? Your workout history will stay intact.', () => {
         state.routine = deepCopy(DEFAULT_ROUTINE);
+        state.drafts = {};
         saveState();
         renderMain();
         showToast('Default routine restored');
@@ -1557,6 +1591,7 @@
     function confirmFullReset() {
       openModal('Reset All Data?', 'Reset everything back to the 30-Nov-2026 baseline seed?', () => {
         localStorage.removeItem(STORAGE_KEY);
+        PREV_STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
         loadState();
         renderHeader();
         renderMain();
@@ -1574,12 +1609,11 @@
     renderTimer();
   </script>
   <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
   </script>
-  
 </body>
 </html>
