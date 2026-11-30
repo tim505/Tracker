@@ -1,0 +1,17 @@
+{
+  "name": "Hypertrophy Tracker",
+  "short_name": "Hypertrophy",
+  "start_url": "/Tracker/",
+  "scope": "/Tracker/",
+  "display": "standalone",
+  "background_color": "#0b1117",
+  "theme_color": "#0b1117",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1117'/%3E%3Crect x='96' y='232' width='320' height='48' rx='12' fill='%2310b981'/%3E%3Crect x='128' y='168' width='44' height='176' rx='14' fill='%23f8fafc'/%3E%3Crect x='340' y='168' width='44' height='176' rx='14' fill='%23f8fafc'/%3E%3Crect x='76' y='196' width='36' height='120' rx='12' fill='%2394a3b8'/%3E%3Crect x='400' y='196' width='36' height='120' rx='12' fill='%2394a3b8'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
