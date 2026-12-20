@@ -10,6 +10,7 @@ from garminconnect import Garmin
 
 TRACKER_JSON_PATH = Path(os.getenv("TRACKER_JSON_PATH", "data/tracker.json"))
 TOKEN_DIR = Path.home() / ".garminconnect"
+CARDIO_TARGET_MINS = 90  # Weekly Zone 2 target for your 2027 ramp
 
 
 def get_garmin_client() -> Garmin:
@@ -32,10 +33,20 @@ def avg(values):
     return round(sum(nums) / len(nums), 1) if nums else None
 
 
+def fmt_delta(curr, prev, unit="", invert=False):
+    if curr is None or prev is None:
+        return "<span style='color:#94a3b8;'>—</span>"
+    diff = round(curr - prev, 1)
+    if diff == 0:
+        return "<span style='color:#94a3b8;'>0</span>"
+    good = diff < 0 if invert else diff > 0
+    color = "#10b981" if good else "#f59e0b"
+    sign = "+" if diff > 0 else ""
+    return f"<span style='color:{color};font-weight:700;'>{sign}{diff}{unit}</span>"
+
+
 def get_merged_weigh_ins(client: Garmin, start: date, end: date) -> dict:
     by_date = {}
-
-    # 1. Auto-pull from Garmin Connect (Aria -> Garmin)
     try:
         comp = client.get_body_composition(start.isoformat(), end.isoformat())
         for entry in comp.get("dateWeightList", []):
@@ -46,7 +57,6 @@ def get_merged_weigh_ins(client: Garmin, start: date, end: date) -> dict:
     except Exception as e:
         print(f"Garmin weigh-in pull skipped: {e}")
 
-    # 2. Merge manual weigh-ins from Hypertrophy Tracker JSON (overrides same date)
     if TRACKER_JSON_PATH.exists():
         tracker = json.loads(TRACKER_JSON_PATH.read_text(encoding="utf-8"))
         for w in tracker.get("weighIns", []):
@@ -57,51 +67,109 @@ def get_merged_weigh_ins(client: Garmin, start: date, end: date) -> dict:
     return dict(sorted(by_date.items()))
 
 
-def build_brief_html() -> tuple[str, str]:
-    client = get_garmin_client()
-    today = date.today()
-    this_week_start = today - timedelta(days=6)
-    last_week_start = today - timedelta(days=13)
-
-    weigh_ins = get_merged_weigh_ins(client, last_week_start, today)
-    w_this = [v for d, v in weigh_ins.items() if d >= this_week_start.isoformat()]
-    w_last = [v for d, v in weigh_ins.items() if d < this_week_start.isoformat()]
-    avg_w_this = avg(w_this)
-    avg_w_last = avg(w_last)
-
-    act_cals_this, rhr_this, hrv_this = [], [], []
-    for i in range(7):
-        d_str = (this_week_start + timedelta(days=i)).isoformat()
+def collect_daily_metrics(client: Garmin, start: date, end: date) -> dict:
+    act_cals, rhr, hrv, sleep_hrs = [], [], [], []
+    days = (end - start).days + 1
+    for i in range(days):
+        d_str = (start + timedelta(days=i)).isoformat()
         try:
             summary = client.get_user_summary(d_str)
             if summary.get("activeKilocalories") is not None:
-                act_cals_this.append(summary["activeKilocalories"])
+                act_cals.append(summary["activeKilocalories"])
             if summary.get("restingHeartRate") is not None:
-                rhr_this.append(summary["restingHeartRate"])
+                rhr.append(summary["restingHeartRate"])
         except Exception:
             pass
         try:
-            hrv = client.get_hrv_data(d_str)
-            val = (hrv or {}).get("hrvSummary", {}).get("lastNightAvg")
+            h = client.get_hrv_data(d_str)
+            val = (h or {}).get("hrvSummary", {}).get("lastNightAvg")
             if val is not None:
-                hrv_this.append(val)
+                hrv.append(val)
+        except Exception:
+            pass
+        try:
+            s = client.get_sleep_data(d_str)
+            secs = (s or {}).get("dailySleepDTO", {}).get("sleepTimeSeconds")
+            if secs:
+                sleep_hrs.append(round(secs / 3600, 2))
         except Exception:
             pass
 
-    avg_cal = avg(act_cals_this)
-    avg_rhr = avg(rhr_this)
-    avg_hrv = avg(hrv_this)
+    return {
+        "active_cal": avg(act_cals),
+        "rhr": avg(rhr),
+        "hrv": avg(hrv),
+        "sleep": avg(sleep_hrs),
+    }
 
-    activities = client.get_activities_by_date(this_week_start.isoformat(), today.isoformat())
-    strength_sessions, cardio_mins = 0, 0
+
+def split_activities(activities: list) -> tuple[int, int, list]:
+    strength_sessions, cardio_mins, rows = 0, 0, []
     for a in activities or []:
         t = (a.get("activityType") or {}).get("typeKey", "").lower()
+        name = a.get("activityName") or t.replace("_", " ").title()
+        dt = (a.get("startTimeLocal") or "")[:10]
         mins = round((a.get("duration") or 0) / 60)
+        avg_hr = a.get("averageHR")
+        cals = round(a.get("calories") or 0)
+
         if "strength" in t:
             strength_sessions += 1
+            badge = "<span style='background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>LIFT</span>"
         elif any(k in t for k in ("running", "cycling", "walking", "elliptical", "rowing", "cardio")):
             cardio_mins += mins
+            badge = "<span style='background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>CARDIO</span>"
+        else:
+            badge = "<span style='background:#334155;color:#cbd5e1;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>OTHER</span>"
 
+        rows.append(f"""
+          <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:8px 4px;font-size:12px;color:#475569;white-space:nowrap;">{dt[5:]}</td>
+            <td style="padding:8px 6px;font-size:12.5px;font-weight:600;color:#0f172a;">{badge}  {name}</td>
+            <td style="padding:8px 4px;font-size:12px;color:#334155;text-align:right;white-space:nowrap;">{mins}m</td>
+            <td style="padding:8px 4px;font-size:12px;color:#334155;text-align:right;white-space:nowrap;">{f'{int(avg_hr)} bpm' if avg_hr else '—'}</td>
+            <td style="padding:8px 4px;font-size:12px;color:#334155;text-align:right;white-space:nowrap;">{cals} kcal</td>
+          </tr>
+        """)
+    return strength_sessions, cardio_mins, rows
+
+
+def build_brief_html() -> tuple[str, str]:
+    client = get_garmin_client()
+    today = date.today()
+    this_start = today - timedelta(days=6)
+    last_start = today - timedelta(days=13)
+    last_end = today - timedelta(days=7)
+
+    # Weigh-ins
+    weigh_ins = get_merged_weigh_ins(client, last_start, today)
+    w_this = [v for d, v in weigh_ins.items() if d >= this_start.isoformat()]
+    w_last = [v for d, v in weigh_ins.items() if d < this_start.isoformat()]
+    avg_w_this = avg(w_this)
+    avg_w_last = avg(w_last)
+
+    # Daily stats (this week vs last week)
+    m_this = collect_daily_metrics(client, this_start, today)
+    m_last = collect_daily_metrics(client, last_start, last_end)
+
+    # Activities (this week vs last week)
+    acts_this = client.get_activities_by_date(this_start.isoformat(), today.isoformat())
+    acts_last = client.get_activities_by_date(last_start.isoformat(), last_end.isoformat())
+    str_this, card_this, session_rows = split_activities(acts_this)
+    str_last, card_last, _ = split_activities(acts_last)
+
+    # Readiness status
+    rhr_jump = (m_this["rhr"] - m_last["rhr"]) if (m_this["rhr"] and m_last["rhr"]) else 0
+    hrv_drop = (m_last["hrv"] - m_this["hrv"]) if (m_this["hrv"] and m_last["hrv"]) else 0
+    amber = rhr_jump >= 4 or hrv_drop >= 8
+    status_bg = "#fef3c7" if amber else "#d1fae5"
+    status_fg = "#92400e" if amber else "#065f46"
+    status_label = "● AMBER — Watch Fatigue" if amber else "● GREEN — Good to Push"
+
+    # Cardio progress bar
+    pct = min(100, round((card_this / CARDIO_TARGET_MINS) * 100)) if CARDIO_TARGET_MINS else 0
+
+    # Prompts
     prompts = []
     if avg_w_this and avg_w_last:
         diff = round(avg_w_this - avg_w_last, 2)
@@ -112,52 +180,125 @@ def build_brief_html() -> tuple[str, str]:
         else:
             prompts.append(f"Weight trend steady ({diff:+.2f} kg vs last week). Solid pace.")
     if len(w_this) < 2:
-        prompts.append("Only 0–1 weigh-in captured this week—log 2–3 mornings in the Tracker or check Aria sync for a cleaner average.")
-    if cardio_mins < 45:
-        prompts.append(f"Cardio is at {cardio_mins} min this week. Aim to add 15–20 easy Zone 2 minutes away from leg days.")
+        prompts.append("Only 0–1 weigh-in captured this week—log 2–3 mornings in the Tracker or check Aria sync for a cleaner 7-day average.")
+    if card_this < 45:
+        prompts.append(f"Cardio is at {card_this} min this week. Aim to add 15–20 easy Zone 2 minutes away from leg days (e.g., Wed or Sat).")
     else:
-        prompts.append(f"Cardio hit {cardio_mins} min this week—nice momentum.")
+        prompts.append(f"Cardio hit {card_this} min this week—strong momentum toward your {CARDIO_TARGET_MINS} min target.")
+    if str_this < 3:
+        prompts.append(f"{str_this} strength session(s) recorded on Garmin this week—keep your 4-day Upper/Lower cadence rolling.")
+    if amber:
+        prompts.append("Recovery flag triggered (RHR elevated or HRV dipped vs last week). Consider trimming 1 set off accessory lifts.")
+
+    prompt_html = "".join(f"<li style='margin-bottom:8px;line-height:1.45;'>{p}</li>" for p in prompts)
+    sessions_html = "".join(session_rows) if session_rows else (
+        "<tr><td colspan='5' style='padding:12px;text-align:center;color:#94a3b8;font-size:12.5px;'>No Garmin activities logged in this 7-day window.</td></tr>"
+    )
 
     subject = f"Weekly Training & Recovery Brief — {today.strftime('%d %b %Y')}"
-    weight_line = f"{avg_w_this} kg ({len(w_this)} weigh-in{'s' if len(w_this)!=1 else ''})" if avg_w_this else "No data"
-    prompt_items = "".join(f"<li style='margin-bottom:6px;'>{p}</li>" for p in prompts)
 
     html = f"""
-    <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;color:#1c1917;">
-      <h2 style="margin-bottom:4px;">Weekly Training & Recovery Brief</h2>
-      <p style="color:#78716c;margin-top:0;font-size:13px;">{this_week_start.strftime('%d %b')} – {today.strftime('%d %b %Y')}</p>
+    <div style="background:#f8fafc;padding:18px 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+      <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(15,23,42,0.06);">
 
-      <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;">
-        <tr style="border-bottom:1px solid #e7e5e4;">
-          <td style="padding:8px 0;"><strong>Strength Sessions (Garmin)</strong></td>
-          <td style="padding:8px 0;text-align:right;">{strength_sessions}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e7e5e4;">
-          <td style="padding:8px 0;"><strong>Cardio Volume</strong></td>
-          <td style="padding:8px 0;text-align:right;">{cardio_mins} min</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e7e5e4;">
-          <td style="padding:8px 0;"><strong>Avg Body Weight (7d)</strong></td>
-          <td style="padding:8px 0;text-align:right;">{weight_line}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e7e5e4;">
-          <td style="padding:8px 0;"><strong>Avg Active Calories / Day</strong></td>
-          <td style="padding:8px 0;text-align:right;">{f'{int(avg_cal)} kcal' if avg_cal else '—'}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e7e5e4;">
-          <td style="padding:8px 0;"><strong>Avg 7-Day HRV</strong></td>
-          <td style="padding:8px 0;text-align:right;">{f'{avg_hrv} ms' if avg_hrv else '—'}</td>
-        </tr>
-        <tr>
-          <td style="padding:8px 0;"><strong>Avg Resting HR</strong></td>
-          <td style="padding:8px 0;text-align:right;">{f'{avg_rhr} bpm' if avg_rhr else '—'}</td>
-        </tr>
-      </table>
+        <!-- Dark Header Banner -->
+        <div style="background:#0f172a;color:#ffffff;padding:20px 22px;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#34d399;font-weight:700;margin-bottom:4px;">Hypertrophy + Garmin</div>
+          <h1 style="margin:0;font-size:21px;font-weight:800;">Weekly Training & Recovery Brief</h1>
+          <div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;">{this_start.strftime('%d %b')} – {today.strftime('%d %b %Y')}</div>
+          <div style="display:inline-block;margin-top:12px;background:{status_bg};color:{status_fg};font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;">
+            {status_label}
+          </div>
+        </div>
 
-      <h3 style="margin-bottom:6px;">Prompts for Next Week</h3>
-      <ul style="padding-left:18px;font-size:14px;line-height:1.45;">
-        {prompt_items}
-      </ul>
+        <div style="padding:20px 22px;">
+
+          <!-- 1. Weekly Snapshot Table -->
+          <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin:0 0 10px;">1. Weekly Snapshot (vs Last Week)</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+            <thead>
+              <tr style="border-bottom:2px solid #e2e8f0;color:#64748b;font-size:11px;text-transform:uppercase;">
+                <th style="text-align:left;padding:6px 4px;">Metric</th>
+                <th style="text-align:right;padding:6px 4px;">This Wk</th>
+                <th style="text-align:right;padding:6px 4px;">Last Wk</th>
+                <th style="text-align:right;padding:6px 4px;">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Strength Sessions</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{str_this}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{str_last}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(str_this, str_last)}</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Cardio Volume</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{card_this}m</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{card_last}m</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(card_this, card_last, 'm')}</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Body Weight (7d)</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{avg_w_this} kg' if avg_w_this else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{avg_w_last} kg' if avg_w_last else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(avg_w_this, avg_w_last, ' kg', invert=True)}</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Active Cal / Day</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{int(m_this["active_cal"])} kcal' if m_this["active_cal"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{int(m_last["active_cal"])} kcal' if m_last["active_cal"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["active_cal"], m_last["active_cal"])}</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Resting HR</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["rhr"]} bpm' if m_this["rhr"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["rhr"]} bpm' if m_last["rhr"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["rhr"], m_last["rhr"], ' bpm', invert=True)}</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg 7-Day HRV</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["hrv"]} ms' if m_this["hrv"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["hrv"]} ms' if m_last["hrv"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["hrv"], m_last["hrv"], ' ms')}</td>
+              </tr>
+              <tr>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Sleep</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["sleep"]} h' if m_this["sleep"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["sleep"]} h' if m_last["sleep"] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["sleep"], m_last["sleep"], ' h')}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 2. Cardio Ramp Bar -->
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">
+              <span>Zone 2 Cardio Ramp</span>
+              <span style="color:#0284c7;">{card_this} / {CARDIO_TARGET_MINS} min ({pct}%)</span>
+            </div>
+            <div style="background:#e2e8f0;height:9px;border-radius:999px;overflow:hidden;">
+              <div style="background:#0ea5e9;width:{pct}%;height:100%;border-radius:999px;"></div>
+            </div>
+          </div>
+
+          <!-- 3. Session Breakdown -->
+          <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin:0 0 8px;">2. Sessions Logged This Week</h2>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+            <tbody>
+              {sessions_html}
+            </tbody>
+          </table>
+
+          <!-- 4. Action Plan / Prompts -->
+          <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:14px 16px;">
+            <h3 style="margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#065f46;">3. Action Plan for Next Week</h3>
+            <ul style="margin:0;padding-left:18px;font-size:13px;color:#064e3b;">
+              {prompt_html}
+            </ul>
+          </div>
+
+        </div>
+      </div>
     </div>
     """
     return subject, html
