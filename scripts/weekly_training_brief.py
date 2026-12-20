@@ -145,7 +145,47 @@ def build_trend_row(label: str, vals: list, as_int=False) -> str:
         {avg_cell}
       </tr>
     """
+def compute_macro_guidance(str_this, card_this, steps_this, rhr_jump, avg_w_this, avg_w_last) -> dict:
+    # Base periodized targets for a cut / lean recomp at ~140g protein
+    lift_kcal = 2500
+    rest_kcal = 1950
+    protein_g = 140
+    headline = "Steady Cut Deficit"
+    rationale = "Activity and recovery look balanced—keep your standard lift/rest calorie split."
 
+    w_diff = round(avg_w_this - avg_w_last, 2) if (avg_w_this and avg_w_last) else None
+
+    if rhr_jump >= 4:
+        lift_kcal, rest_kcal = 2600, 2100
+        headline = "Recovery Hold (+100–150 kcal)"
+        rationale = f"Resting HR is up +{rhr_jump:.1f} bpm vs last week. Eat slightly closer to maintenance to protect lifting quality and recovery."
+    elif w_diff is not None and w_diff < -0.7:
+        lift_kcal, rest_kcal = 2650, 2050
+        headline = "Protect Strength (+150 kcal Lift Days)"
+        rationale = f"Weight dropped {w_diff:+.2f} kg this week (>0.7 kg/wk). Add ~150 kcal of carbs on lift days to hold Upper/Lower output."
+    elif w_diff is not None and w_diff >= 0.0 and card_this < 45:
+        rest_kcal = 1850
+        headline = "Nudge Deficit (-100 kcal Rest Days)"
+        rationale = "Weight trend is flat/up with low cardio. Trim ~100 kcal on rest days (or add one 25m Zone 2 walk) to restart the drop."
+    elif steps_this and steps_this < 7000 and str_this <= 2:
+        rest_kcal = 1850
+        headline = "Lower-Output Week (-100 kcal Rest Days)"
+        rationale = f"Lighter week ({str_this} lifts, {steps_this:,} steps/day). Shave ~100 kcal on rest days to keep your weekly deficit intact."
+
+    lift_days = min(4, max(2, str_this if str_this >= 2 else 3))
+    rest_days = 7 - lift_days
+    weekly_avg = round((lift_days * lift_kcal + rest_days * rest_kcal) / 7)
+
+    return {
+        "headline": headline,
+        "rationale": rationale,
+        "lift_kcal": lift_kcal,
+        "rest_kcal": rest_kcal,
+        "protein_g": protein_g,
+        "lift_days": lift_days,
+        "rest_days": rest_days,
+        "weekly_avg": weekly_avg,
+    }
 
 def build_brief_html() -> tuple[str, str]:
     client = get_garmin_client()
@@ -186,6 +226,7 @@ def build_brief_html() -> tuple[str, str]:
     # Readiness status (based on daytime RHR since watch isn't worn overnight)
     rhr_jump = (m_this["rhr"] - m_last["rhr"]) if (m_this["rhr"] and m_last["rhr"]) else 0
     amber = rhr_jump >= 4
+    macros = compute_macro_guidance(str_this, card_this, m_this["steps"], rhr_jump, avg_w_this, avg_w_last)
     status_bg = "#fef3c7" if amber else "#d1fae5"
     status_fg = "#92400e" if amber else "#065f46"
     status_label = "● AMBER — Watch Fatigue" if amber else "● GREEN — Good to Push"
@@ -326,7 +367,25 @@ def build_brief_html() -> tuple[str, str]:
               <div style="background:#0ea5e9;width:{pct}%;height:100%;border-radius:999px;"></div>
             </div>
           </div>
-
+<!-- 3b. Dynamic Calorie & Macro Guidance -->
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0ea5e9;border-radius:10px;padding:13px 15px;margin-bottom:20px;">
+            <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;color:#0369a1;font-weight:800;margin-bottom:4px;">Next Week Targets — {macros['headline']}</div>
+            <div style="font-size:12.5px;color:#334155;margin-bottom:10px;line-height:1.4;">{macros['rationale']}</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+              <tr>
+                <td style="padding:4px 0;color:#475569;"><strong>Lift Days ({macros['lift_days']}×/wk)</strong></td>
+                <td style="padding:4px 0;text-align:right;font-weight:700;color:#0f172a;">{macros['lift_kcal']:,} kcal • {macros['protein_g']}g P</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;color:#475569;"><strong>Rest / Z2 Days ({macros['rest_days']}×/wk)</strong></td>
+                <td style="padding:4px 0;text-align:right;font-weight:700;color:#0f172a;">{macros['rest_kcal']:,} kcal • {macros['protein_g']}g P</td>
+              </tr>
+              <tr style="border-top:1px solid #e2e8f0;">
+                <td style="padding:6px 0 0;color:#64748b;">Implied 7-Day Average</td>
+                <td style="padding:6px 0 0;text-align:right;font-weight:700;color:#0284c7;">~{macros['weekly_avg']:,} kcal / day</td>
+              </tr>
+            </table>
+          </div>
           <!-- 4. Session Breakdown -->
           <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin:0 0 8px;">2. Sessions Logged This Week</h2>
           <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
