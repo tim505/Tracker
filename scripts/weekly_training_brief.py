@@ -33,16 +33,17 @@ def avg(values):
     return round(sum(nums) / len(nums), 1) if nums else None
 
 
-def fmt_delta(curr, prev, unit="", invert=False):
+def fmt_delta(curr, prev, invert=False, as_int=False):
     if curr is None or prev is None:
         return "<span style='color:#94a3b8;'>—</span>"
-    diff = round(curr - prev, 1)
+    diff = round(curr - prev) if as_int else round(curr - prev, 1)
     if diff == 0:
         return "<span style='color:#94a3b8;'>0</span>"
     good = diff < 0 if invert else diff > 0
     color = "#10b981" if good else "#f59e0b"
     sign = "+" if diff > 0 else ""
-    return f"<span style='color:{color};font-weight:700;'>{sign}{diff}{unit}</span>"
+    val = f"{diff:,}" if as_int else f"{diff}"
+    return f"<span style='color:{color};font-weight:700;'>{sign}{val}</span>"
 
 
 def get_merged_weigh_ins(client: Garmin, start: date, end: date) -> dict:
@@ -68,7 +69,7 @@ def get_merged_weigh_ins(client: Garmin, start: date, end: date) -> dict:
 
 
 def collect_daily_metrics(client: Garmin, start: date, end: date) -> dict:
-    act_cals, rhr, hrv, sleep_hrs = [], [], [], []
+    act_cals, rhr, steps = [], [], []
     days = (end - start).days + 1
     for i in range(days):
         d_str = (start + timedelta(days=i)).isoformat()
@@ -78,28 +79,15 @@ def collect_daily_metrics(client: Garmin, start: date, end: date) -> dict:
                 act_cals.append(summary["activeKilocalories"])
             if summary.get("restingHeartRate") is not None:
                 rhr.append(summary["restingHeartRate"])
-        except Exception:
-            pass
-        try:
-            h = client.get_hrv_data(d_str)
-            val = (h or {}).get("hrvSummary", {}).get("lastNightAvg")
-            if val is not None:
-                hrv.append(val)
-        except Exception:
-            pass
-        try:
-            s = client.get_sleep_data(d_str)
-            secs = (s or {}).get("dailySleepDTO", {}).get("sleepTimeSeconds")
-            if secs:
-                sleep_hrs.append(round(secs / 3600, 2))
+            if summary.get("totalSteps") is not None:
+                steps.append(summary["totalSteps"])
         except Exception:
             pass
 
     return {
         "active_cal": avg(act_cals),
         "rhr": avg(rhr),
-        "hrv": avg(hrv),
-        "sleep": avg(sleep_hrs),
+        "steps": round(avg(steps)) if steps else None,
     }
 
 
@@ -115,12 +103,12 @@ def split_activities(activities: list) -> tuple[int, int, list]:
 
         if "strength" in t:
             strength_sessions += 1
-            badge = "<span style='background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>LIFT</span>"
+            badge = "<span style='background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;'>LIFT</span>"
         elif any(k in t for k in ("running", "cycling", "walking", "elliptical", "rowing", "cardio")):
             cardio_mins += mins
-            badge = "<span style='background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>CARDIO</span>"
+            badge = "<span style='background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;'>CARDIO</span>"
         else:
-            badge = "<span style='background:#334155;color:#cbd5e1;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;'>OTHER</span>"
+            badge = "<span style='background:#334155;color:#cbd5e1;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;'>OTHER</span>"
 
         rows.append(f"""
           <tr style="border-bottom:1px solid #f1f5f9;">
@@ -158,10 +146,9 @@ def build_brief_html() -> tuple[str, str]:
     str_this, card_this, session_rows = split_activities(acts_this)
     str_last, card_last, _ = split_activities(acts_last)
 
-    # Readiness status
+    # Readiness status (based on daytime RHR since watch isn't worn overnight)
     rhr_jump = (m_this["rhr"] - m_last["rhr"]) if (m_this["rhr"] and m_last["rhr"]) else 0
-    hrv_drop = (m_last["hrv"] - m_this["hrv"]) if (m_this["hrv"] and m_last["hrv"]) else 0
-    amber = rhr_jump >= 4 or hrv_drop >= 8
+    amber = rhr_jump >= 4
     status_bg = "#fef3c7" if amber else "#d1fae5"
     status_fg = "#92400e" if amber else "#065f46"
     status_label = "● AMBER — Watch Fatigue" if amber else "● GREEN — Good to Push"
@@ -182,13 +169,13 @@ def build_brief_html() -> tuple[str, str]:
     if len(w_this) < 2:
         prompts.append("Only 0–1 weigh-in captured this week—log 2–3 mornings in the Tracker or check Aria sync for a cleaner 7-day average.")
     if card_this < 45:
-        prompts.append(f"Cardio is at {card_this} min this week. Aim to add 15–20 easy Zone 2 minutes away from leg days (e.g., Wed or Sat).")
+        prompts.append(f"Cardio is at {card_this} min this week. Aim to add 15–20 easy Zone 2 minutes (115–134 bpm) away from leg days (e.g., Wed or Sat).")
     else:
         prompts.append(f"Cardio hit {card_this} min this week—strong momentum toward your {CARDIO_TARGET_MINS} min target.")
     if str_this < 3:
         prompts.append(f"{str_this} strength session(s) recorded on Garmin this week—keep your 4-day Upper/Lower cadence rolling.")
     if amber:
-        prompts.append("Recovery flag triggered (RHR elevated or HRV dipped vs last week). Consider trimming 1 set off accessory lifts.")
+        prompts.append(f"Resting HR is up +{rhr_jump:.1f} bpm vs last week. Consider trimming 1 set off accessory lifts if legs or energy feel flat.")
 
     prompt_html = "".join(f"<li style='margin-bottom:8px;line-height:1.45;'>{p}</li>" for p in prompts)
     sessions_html = "".join(session_rows) if session_rows else (
@@ -219,53 +206,47 @@ def build_brief_html() -> tuple[str, str]:
             <thead>
               <tr style="border-bottom:2px solid #e2e8f0;color:#64748b;font-size:11px;text-transform:uppercase;">
                 <th style="text-align:left;padding:6px 4px;">Metric</th>
-                <th style="text-align:right;padding:6px 4px;">This Wk</th>
-                <th style="text-align:right;padding:6px 4px;">Last Wk</th>
-                <th style="text-align:right;padding:6px 4px;">Change</th>
+                <th style="text-align:right;padding:6px 4px;white-space:nowrap;">This Wk</th>
+                <th style="text-align:right;padding:6px 4px;white-space:nowrap;">Last Wk</th>
+                <th style="text-align:right;padding:6px 4px;white-space:nowrap;">Δ</th>
               </tr>
             </thead>
             <tbody>
               <tr style="border-bottom:1px solid #f1f5f9;">
                 <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Strength Sessions</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{str_this}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{str_last}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(str_this, str_last)}</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{str_this}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{str_last}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(str_this, str_last, as_int=True)}</td>
               </tr>
               <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Cardio Volume</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{card_this}m</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{card_last}m</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(card_this, card_last, 'm')}</td>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Cardio Volume (min)</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{card_this}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{card_last}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(card_this, card_last, as_int=True)}</td>
               </tr>
               <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Body Weight (7d)</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{avg_w_this} kg' if avg_w_this else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{avg_w_last} kg' if avg_w_last else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(avg_w_this, avg_w_last, ' kg', invert=True)}</td>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Body Weight (kg)</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{avg_w_this if avg_w_this else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{avg_w_last if avg_w_last else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(avg_w_this, avg_w_last, invert=True)}</td>
               </tr>
               <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Active Cal / Day</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{int(m_this["active_cal"])} kcal' if m_this["active_cal"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{int(m_last["active_cal"])} kcal' if m_last["active_cal"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["active_cal"], m_last["active_cal"])}</td>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Active Cal / Day (kcal)</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{round(m_this['active_cal']) if m_this['active_cal'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{round(m_last['active_cal']) if m_last['active_cal'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(m_this['active_cal'], m_last['active_cal'], as_int=True)}</td>
               </tr>
               <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Resting HR</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["rhr"]} bpm' if m_this["rhr"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["rhr"]} bpm' if m_last["rhr"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["rhr"], m_last["rhr"], ' bpm', invert=True)}</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg 7-Day HRV</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["hrv"]} ms' if m_this["hrv"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["hrv"]} ms' if m_last["hrv"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["hrv"], m_last["hrv"], ' ms')}</td>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Daily Steps</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{f"{m_this['steps']:,}" if m_this['steps'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{f"{m_last['steps']:,}" if m_last['steps'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(m_this['steps'], m_last['steps'], as_int=True)}</td>
               </tr>
               <tr>
-                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Sleep</td>
-                <td style="padding:9px 4px;text-align:right;font-weight:700;">{f'{m_this["sleep"]} h' if m_this["sleep"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;color:#64748b;">{f'{m_last["sleep"]} h' if m_last["sleep"] else '—'}</td>
-                <td style="padding:9px 4px;text-align:right;">{fmt_delta(m_this["sleep"], m_last["sleep"], ' h')}</td>
+                <td style="padding:9px 4px;font-weight:600;color:#0f172a;">Avg Resting HR (bpm)</td>
+                <td style="padding:9px 4px;text-align:right;font-weight:700;white-space:nowrap;">{m_this['rhr'] if m_this['rhr'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;color:#64748b;white-space:nowrap;">{m_last['rhr'] if m_last['rhr'] else '—'}</td>
+                <td style="padding:9px 4px;text-align:right;white-space:nowrap;">{fmt_delta(m_this['rhr'], m_last['rhr'], invert=True)}</td>
               </tr>
             </tbody>
           </table>
