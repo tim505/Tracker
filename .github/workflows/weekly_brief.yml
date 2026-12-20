@@ -1,0 +1,29 @@
+name: Weekly Training & Recovery Brief
+
+on:
+  schedule:
+    # 09:00 UTC every Sunday = 8:00 PM AEDT (7:00 PM AEST in winter)
+    - cron: "0 9 * * 0"
+  workflow_dispatch:
+
+jobs:
+  send-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --upgrade garminconnect curl_cffi
+
+      - name: Generate and email weekly brief
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          BRIEF_EMAIL_TO: ${{ secrets.BRIEF_EMAIL_TO }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+        run: python scripts/weekly_training_brief.py
