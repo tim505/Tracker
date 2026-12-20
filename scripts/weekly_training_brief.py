@@ -122,29 +122,66 @@ def split_activities(activities: list) -> tuple[int, int, list]:
     return strength_sessions, cardio_mins, rows
 
 
+def build_trend_row(label: str, vals: list, as_int=False) -> str:
+    clean = [v for v in vals if v is not None]
+    avg_val = (round(sum(clean) / len(clean)) if as_int else round(sum(clean) / len(clean), 1)) if clean else None
+
+    def fmt(v):
+        if v is None:
+            return "—"
+        return f"{v:,}" if as_int else f"{v}"
+
+    cells = []
+    for i, v in enumerate(vals):
+        is_curr = i == len(vals) - 1
+        style = "color:#0f172a;font-weight:700;" if is_curr else "color:#64748b;"
+        cells.append(f"<td style='padding:7px 3px;text-align:right;font-size:12px;white-space:nowrap;{style}'>{fmt(v)}</td>")
+
+    avg_cell = f"<td style='padding:7px 3px;text-align:right;font-size:12px;font-weight:700;color:#0284c7;white-space:nowrap;'>{fmt(avg_val)}</td>"
+    return f"""
+      <tr style="border-bottom:1px solid #f1f5f9;">
+        <td style="padding:7px 4px;font-size:12px;font-weight:600;color:#0f172a;">{label}</td>
+        {''.join(cells)}
+        {avg_cell}
+      </tr>
+    """
+
+
 def build_brief_html() -> tuple[str, str]:
     client = get_garmin_client()
     today = date.today()
-    this_start = today - timedelta(days=6)
-    last_start = today - timedelta(days=13)
-    last_end = today - timedelta(days=7)
 
-    # Weigh-ins
-    weigh_ins = get_merged_weigh_ins(client, last_start, today)
+    # Build 4 weekly windows: [Wk -3, Wk -2, Wk -1, This Wk]
+    weeks = []
+    for w in (3, 2, 1, 0):
+        w_end = today - timedelta(days=w * 7)
+        w_start = w_end - timedelta(days=6)
+        m = collect_daily_metrics(client, w_start, w_end)
+        acts = client.get_activities_by_date(w_start.isoformat(), w_end.isoformat())
+        s_cnt, c_min, s_rows = split_activities(acts)
+        weeks.append({
+            "start": w_start,
+            "end": w_end,
+            "metrics": m,
+            "strength": s_cnt,
+            "cardio": c_min,
+            "rows": s_rows,
+        })
+
+    this_wk = weeks[-1]
+    last_wk = weeks[-2]
+    this_start = this_wk["start"]
+    m_this = this_wk["metrics"]
+    m_last = last_wk["metrics"]
+    str_this, card_this, session_rows = this_wk["strength"], this_wk["cardio"], this_wk["rows"]
+    str_last, card_last = last_wk["strength"], last_wk["cardio"]
+
+    # Weigh-ins (14-day window)
+    weigh_ins = get_merged_weigh_ins(client, last_wk["start"], today)
     w_this = [v for d, v in weigh_ins.items() if d >= this_start.isoformat()]
     w_last = [v for d, v in weigh_ins.items() if d < this_start.isoformat()]
     avg_w_this = avg(w_this)
     avg_w_last = avg(w_last)
-
-    # Daily stats (this week vs last week)
-    m_this = collect_daily_metrics(client, this_start, today)
-    m_last = collect_daily_metrics(client, last_start, last_end)
-
-    # Activities (this week vs last week)
-    acts_this = client.get_activities_by_date(this_start.isoformat(), today.isoformat())
-    acts_last = client.get_activities_by_date(last_start.isoformat(), last_end.isoformat())
-    str_this, card_this, session_rows = split_activities(acts_this)
-    str_last, card_last, _ = split_activities(acts_last)
 
     # Readiness status (based on daytime RHR since watch isn't worn overnight)
     rhr_jump = (m_this["rhr"] - m_last["rhr"]) if (m_this["rhr"] and m_last["rhr"]) else 0
@@ -155,6 +192,14 @@ def build_brief_html() -> tuple[str, str]:
 
     # Cardio progress bar
     pct = min(100, round((card_this / CARDIO_TARGET_MINS) * 100)) if CARDIO_TARGET_MINS else 0
+
+    # 4-Week Trend rows
+    trend_rows = "".join([
+        build_trend_row("Lifts", [w["strength"] for w in weeks], as_int=True),
+        build_trend_row("Cardio (m)", [w["cardio"] for w in weeks], as_int=True),
+        build_trend_row("Steps", [w["metrics"]["steps"] for w in weeks], as_int=True),
+        build_trend_row("RHR (bpm)", [w["metrics"]["rhr"] for w in weeks], as_int=False),
+    ])
 
     # Prompts
     prompts = []
@@ -251,7 +296,27 @@ def build_brief_html() -> tuple[str, str]:
             </tbody>
           </table>
 
-          <!-- 2. Cardio Ramp Bar -->
+          <!-- 2. 4-Week Trend Block -->
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:20px;">
+            <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:700;margin-bottom:8px;">4-Week Trend</div>
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="border-bottom:1px solid #cbd5e1;color:#64748b;font-size:10.5px;text-transform:uppercase;">
+                  <th style="text-align:left;padding:4px 4px;">Metric</th>
+                  <th style="text-align:right;padding:4px 3px;">-3w</th>
+                  <th style="text-align:right;padding:4px 3px;">-2w</th>
+                  <th style="text-align:right;padding:4px 3px;">-1w</th>
+                  <th style="text-align:right;padding:4px 3px;color:#0f172a;">Now</th>
+                  <th style="text-align:right;padding:4px 3px;color:#0284c7;">Avg</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trend_rows}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 3. Cardio Ramp Bar -->
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:20px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">
               <span>Zone 2 Cardio Ramp</span>
@@ -262,7 +327,7 @@ def build_brief_html() -> tuple[str, str]:
             </div>
           </div>
 
-          <!-- 3. Session Breakdown -->
+          <!-- 4. Session Breakdown -->
           <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin:0 0 8px;">2. Sessions Logged This Week</h2>
           <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
             <tbody>
@@ -270,7 +335,7 @@ def build_brief_html() -> tuple[str, str]:
             </tbody>
           </table>
 
-          <!-- 4. Action Plan / Prompts -->
+          <!-- 5. Action Plan / Prompts -->
           <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:14px 16px;">
             <h3 style="margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#065f46;">3. Action Plan for Next Week</h3>
             <ul style="margin:0;padding-left:18px;font-size:13px;color:#064e3b;">
