@@ -1,6 +1,6 @@
 {
   "version": "10.4",
-  "updatedAt": "2026-12-21T06:30:01.052Z",
+  "updatedAt": "2026-12-21T06:33:14.598Z",
   "gym": {
     "bars": {
       "bar10": {
@@ -876,6 +876,111 @@
       "startTime": "15:38",
       "endTime": "16:23",
       "durationMins": 45
+    },
+    {
+      "id": "log-1797834792566-0",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Weighted / Bodyweight Chin-Ups",
+      "weight": 5,
+      "reps": [
+        8,
+        8,
+        8
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-1",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Barbell Flat Bench Press",
+      "weight": 62.5,
+      "reps": [
+        6,
+        4,
+        3
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-2",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Single-Arm Dumbbell Row on a Flat Bench",
+      "weight": 31,
+      "reps": [
+        10,
+        10,
+        10
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-3",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Barbell Overhead Press",
+      "weight": 35,
+      "reps": [
+        8,
+        8,
+        8
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-4",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Bent-Over Dumbbell Rear Delt Raises",
+      "weight": 7,
+      "reps": [
+        11,
+        11,
+        17
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-5",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Dumbbell Bicep Curls",
+      "weight": 13.5,
+      "reps": [
+        13,
+        13,
+        13
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
+    },
+    {
+      "id": "log-1797834792566-6",
+      "date": "2026-12-21",
+      "split": "Upper A (Mon)",
+      "exercise": "Lying DB Skullcrushers (Flat Bench)",
+      "weight": 11,
+      "reps": [
+        11,
+        11,
+        9
+      ],
+      "startTime": "16:30",
+      "endTime": "17:33",
+      "durationMins": 63
     }
   ],
   "weighIns": []
