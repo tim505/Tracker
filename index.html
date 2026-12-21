@@ -974,6 +974,7 @@
           <p>Double Progression • Home Gym • v10.4</p>
         </div>
         <div class="header-controls">
+          <button type="button" class="pill-btn" id="sync-btn" data-action="open-sync" title="GitHub Cloud Sync">☁️ Sync</button>
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock" title="Session duration">⏱ Ready</button>
           <button type="button" class="pill-btn active-emerald" id="readiness-btn" data-action="toggle-readiness">Normal (Push)</button>
           <button type="button" class="pill-btn" data-action="open-plates">🏋️ Plates</button>
@@ -1066,7 +1067,35 @@
       </div>
     </div>
   </div>
-
+<!-- GitHub Cloud Sync Modal -->
+  <div class="backdrop" id="sync-backdrop" data-close-modal="sync-backdrop">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>GitHub Cloud Sync</h3>
+        <button type="button" class="close-x" data-close-modal="sync-backdrop">✕</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">
+        Syncs your gym, routine, history, and weigh-ins to <code>sync-data/tracker-state.json</code> in your repo (same pattern as PantryFlow). Works across Chrome, PWA, and desktop.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">GitHub Owner</label>
+          <input type="text" id="sync-owner" class="dark-select" style="margin:0;" placeholder="tim505" />
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Repository</label>
+          <input type="text" id="sync-repo" class="dark-select" style="margin:0;" placeholder="Tracker" />
+        </div>
+      </div>
+      <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Fine-Grained GitHub Token (Contents: Read & Write)</label>
+      <input type="password" id="sync-token" class="dark-select" placeholder="github_pat_..." />
+      <div id="sync-status-line" style="font-size:11px;color:var(--emerald);margin:4px 0 12px;font-weight:700;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-outline" data-action="sync-pull-now">Pull Latest</button>
+        <button type="button" class="btn-solid" data-action="save-sync-config">Save & Push Now</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1645,6 +1674,214 @@
       let clockInterval = null;
       let currentSwapExId = null;
       let pendingConfirmCallback = null;
+      // ---------- GitHub Cloud Sync (sync-data/tracker-state.json) ----------
+      const SYNC_CONFIG_KEY = 'tracker_gh_sync_cfg';
+      const SYNC_BRANCH = 'sync-data';
+      const SYNC_PATH = 'tracker-state.json';
+      let syncRemoteSha = null;
+      let syncSaveTimer = null;
+      let syncStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
+      let lastSyncTime = null;
+
+      function getSyncConfig() {
+        try {
+          const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { owner: 'tim505', repo: 'Tracker', token: '' };
+      }
+
+      function saveSyncConfigObj(cfg) {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+      }
+
+      function encB64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function decB64(b64) {
+        const bin = atob(b64.replace(/\n/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function updateSyncBtnUI() {
+        const btn = document.getElementById('sync-btn');
+        if (!btn) return;
+        const cfg = getSyncConfig();
+        if (!cfg.token) {
+          btn.textContent = '☁️ Sync';
+          btn.className = 'pill-btn';
+          return;
+        }
+        if (syncStatus === 'syncing') {
+          btn.textContent = '☁️ Syncing…';
+          btn.className = 'pill-btn active-amber';
+        } else if (syncStatus === 'error') {
+          btn.textContent = '☁️ Retry';
+          btn.className = 'pill-btn';
+          btn.style.borderColor = 'var(--red)';
+        } else {
+          btn.textContent = '☁️ Synced';
+          btn.className = 'pill-btn active-emerald';
+          btn.style.borderColor = '';
+        }
+        const statusEl = document.getElementById('sync-status-line');
+        if (statusEl) {
+          statusEl.textContent = lastSyncTime
+            ? 'Last synced: ' + lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : (syncStatus === 'error' ? 'Sync failed — check token or repo name' : 'Ready to sync');
+        }
+      }
+
+      async function ensureTrackerSyncBranch(owner, repo, token) {
+        const headers = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token };
+        const refResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${SYNC_BRANCH}`, { headers });
+        if (refResp.ok) return true;
+        const mainResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/main`, { headers });
+        if (!mainResp.ok) return false;
+        const mainData = await mainResp.json();
+        const mainSha = mainData && mainData.object && mainData.object.sha;
+        if (!mainSha) return false;
+        const createResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
+          method: 'POST',
+          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ ref: 'refs/heads/' + SYNC_BRANCH, sha: mainSha })
+        });
+        return createResp.ok || createResp.status === 422;
+      }
+
+      async function pullTrackerFromGitHub(silent) {
+        const cfg = getSyncConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) return;
+        if (!silent) { syncStatus = 'syncing'; updateSyncBtnUI(); }
+        try {
+          const resp = await fetch(
+            `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${SYNC_PATH}?ref=${SYNC_BRANCH}&t=${Date.now()}`,
+            { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token.trim() } }
+          );
+          if (resp.status === 404) {
+            syncStatus = 'synced';
+            updateSyncBtnUI();
+            return;
+          }
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data.sha && data.sha !== syncRemoteSha) {
+            syncRemoteSha = data.sha;
+            const parsed = JSON.parse(decB64(data.content || ''));
+            if (parsed && typeof parsed === 'object') {
+              const incomingHist = normalizeHistoryEntries(parsed.history || []);
+              if (incomingHist.length > 0) {
+                state.history = mergeHistory(state.history, incomingHist);
+              }
+              if (Array.isArray(parsed.weighIns)) {
+                const map = new Map();
+                (state.weighIns || []).forEach(w => { if (w && w.date) map.set(w.date, Number(w.weightKg)); });
+                parsed.weighIns.forEach(w => { if (w && w.date && w.weightKg) map.set(w.date, Number(w.weightKg)); });
+                state.weighIns = Array.from(map.entries())
+                  .map(([date, weightKg]) => ({ date, weightKg: Math.round(weightKg * 10) / 10 }))
+                  .sort((a, b) => a.date.localeCompare(b.date));
+              }
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              render();
+              if (!silent) showToast('Synced latest from GitHub!');
+            }
+          }
+          syncStatus = 'synced';
+          lastSyncTime = new Date();
+          updateSyncBtnUI();
+        } catch (err) {
+          syncStatus = 'error';
+          updateSyncBtnUI();
+          if (!silent) showToast('Pull failed: ' + err.message);
+        }
+      }
+
+      async function pushTrackerToGitHub(retryCount = 0) {
+        const cfg = getSyncConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) return;
+        syncStatus = 'syncing';
+        updateSyncBtnUI();
+        try {
+          const owner = cfg.owner.trim();
+          const repo = cfg.repo.trim();
+          const token = cfg.token.trim();
+          await ensureTrackerSyncBranch(owner, repo, token);
+
+          if (!syncRemoteSha) {
+            const checkResp = await fetch(
+              `https://api.github.com/repos/${owner}/${repo}/contents/${SYNC_PATH}?ref=${SYNC_BRANCH}&t=${Date.now()}`,
+              { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token } }
+            );
+            if (checkResp.ok) {
+              const checkData = await checkResp.json();
+              syncRemoteSha = checkData.sha;
+            }
+          }
+
+          const payload = {
+            version: '10.4',
+            updatedAt: new Date().toISOString(),
+            gym: state.gym,
+            workouts: state.workouts,
+            history: state.history,
+            weighIns: state.weighIns || []
+          };
+          const body = {
+            message: 'Sync tracker state (' + payload.updatedAt + ')',
+            content: encB64(JSON.stringify(payload, null, 2)),
+            branch: SYNC_BRANCH
+          };
+          if (syncRemoteSha) body.sha = syncRemoteSha;
+
+          const putResp = await fetch(
+            `https://api.github.com/repos/${owner}/${repo}/contents/${SYNC_PATH}`,
+            {
+              method: 'PUT',
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: 'Bearer ' + token,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(body)
+            }
+          );
+          if (putResp.status === 409 && retryCount < 2) {
+            syncRemoteSha = null;
+            return pushTrackerToGitHub(retryCount + 1);
+          }
+          if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
+          const putData = await putResp.json();
+          if (putData && putData.content && putData.content.sha) syncRemoteSha = putData.content.sha;
+          syncStatus = 'synced';
+          lastSyncTime = new Date();
+          updateSyncBtnUI();
+        } catch (err) {
+          syncStatus = 'error';
+          updateSyncBtnUI();
+        }
+      }
+
+      function scheduleTrackerPush() {
+        const cfg = getSyncConfig();
+        if (!cfg.token) return;
+        clearTimeout(syncSaveTimer);
+        syncSaveTimer = setTimeout(() => pushTrackerToGitHub(0), 1500);
+      }
+
+      function openSyncModal() {
+        const cfg = getSyncConfig();
+        document.getElementById('sync-owner').value = cfg.owner || 'tim505';
+        document.getElementById('sync-repo').value = cfg.repo || 'Tracker';
+        document.getElementById('sync-token').value = cfg.token || '';
+        updateSyncBtnUI();
+        document.getElementById('sync-backdrop').classList.add('open');
+      }
 
       // ---------- Schema Normalizers & Auto-Repair ----------
       function normalizeSplitName(rawSplit) {
@@ -1868,6 +2105,7 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          scheduleTrackerPush();
         } catch (err) {
           showError('Could not save to localStorage: ' + err.message);
         }
@@ -3253,6 +3491,27 @@
               }
               break;
             }
+            case 'open-sync':
+              openSyncModal();
+              break;
+            case 'sync-pull-now':
+              pullTrackerFromGitHub(false);
+              break;
+            case 'save-sync-config': {
+              const owner = (document.getElementById('sync-owner').value || 'tim505').trim();
+              const repo = (document.getElementById('sync-repo').value || 'Tracker').trim();
+              const token = (document.getElementById('sync-token').value || '').trim();
+              saveSyncConfigObj({ owner, repo, token });
+              closeModalById('sync-backdrop');
+              if (token) {
+                pushTrackerToGitHub(0);
+                showToast('Sync enabled — pushing to GitHub…');
+              } else {
+                updateSyncBtnUI();
+                showToast('Sync token cleared');
+              }
+              break;
+            }
             case 'export-json':
               exportJson();
               break;
@@ -3334,6 +3593,11 @@
           clockInterval = setInterval(updateSessionClockUI, 30000);
           bindEvents();
           render();
+          updateSyncBtnUI();
+          pullTrackerFromGitHub(true);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') pullTrackerFromGitHub(true);
+          });
         } catch (err) {
           showError('Initialization error: ' + err.message);
         }
