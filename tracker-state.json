@@ -1,0 +1,882 @@
+{
+  "version": "10.4",
+  "updatedAt": "2026-12-21T05:48:59.599Z",
+  "gym": {
+    "bars": {
+      "bar10": {
+        "label": "10kg Bar",
+        "weight": 10
+      },
+      "bar5": {
+        "label": "5kg Bar",
+        "weight": 5
+      },
+      "db1": {
+        "label": "1kg DB",
+        "weight": 1
+      },
+      "none": {
+        "label": "Bodyweight",
+        "weight": 0
+      }
+    },
+    "plates": {
+      "5": 6,
+      "10": 6,
+      "20": 2,
+      "2.5": 8,
+      "1.25": 6,
+      "0.5": 4
+    }
+  },
+  "workouts": {
+    "Upper A (Mon)": [
+      {
+        "id": "ua1",
+        "block": "Block 1 (Solo)",
+        "loc": "Upstairs",
+        "name": "Weighted / Bodyweight Chin-Ups",
+        "sets": 3,
+        "minReps": 6,
+        "maxReps": 10,
+        "step": 1.25,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "none",
+        "starterWeight": 0,
+        "primaryCompound": false
+      },
+      {
+        "id": "ua2",
+        "block": "Superset A1",
+        "loc": "Downstairs",
+        "name": "Barbell Flat Bench Press",
+        "sets": 3,
+        "minReps": 6,
+        "maxReps": 10,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 180,
+        "bar": "bar10",
+        "starterWeight": 62.5,
+        "primaryCompound": true
+      },
+      {
+        "id": "ua3",
+        "block": "Superset A2",
+        "loc": "Downstairs",
+        "name": "Single-Arm Dumbbell Row on a Flat Bench",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "db1",
+        "starterWeight": 31,
+        "primaryCompound": false
+      },
+      {
+        "id": "ua4",
+        "block": "Superset B1",
+        "loc": "Downstairs",
+        "name": "Standing Barbell Overhead Press",
+        "sets": 3,
+        "minReps": 6,
+        "maxReps": 10,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 150,
+        "bar": "bar10",
+        "starterWeight": 35,
+        "primaryCompound": true
+      },
+      {
+        "id": "ua5",
+        "block": "Superset B2",
+        "loc": "Downstairs",
+        "name": "Standing Bent-Over Dumbbell Rear Delt Raises",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 14,
+        "step": 1,
+        "rest": 120,
+        "roundRest": 120,
+        "bar": "db1",
+        "starterWeight": 6,
+        "primaryCompound": false
+      },
+      {
+        "id": "ua6",
+        "block": "Superset C1",
+        "loc": "Downstairs",
+        "name": "Dumbbell Bicep Curls",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 14,
+        "step": 1,
+        "rest": 15,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 13.5,
+        "primaryCompound": false
+      },
+      {
+        "id": "ua7",
+        "block": "Superset C2",
+        "loc": "Downstairs",
+        "name": "Lying DB Skullcrushers (Flat Bench)",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 14,
+        "step": 1,
+        "rest": 90,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 11,
+        "primaryCompound": false
+      }
+    ],
+    "Lower A (Fri)": [
+      {
+        "id": "la1",
+        "block": "Superset A1",
+        "loc": "Downstairs",
+        "name": "Barbell Back Squat",
+        "sets": 3,
+        "minReps": 6,
+        "maxReps": 10,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 180,
+        "bar": "bar10",
+        "starterWeight": 65,
+        "primaryCompound": true
+      },
+      {
+        "id": "la2",
+        "block": "Superset A2",
+        "loc": "Downstairs",
+        "name": "Lying Bench Leg Raises",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 15,
+        "step": 0,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "none",
+        "starterWeight": 0,
+        "primaryCompound": false
+      },
+      {
+        "id": "la3",
+        "block": "Superset B1",
+        "loc": "Downstairs",
+        "name": "Conventional Barbell Deadlift",
+        "sets": 3,
+        "minReps": 5,
+        "maxReps": 8,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 180,
+        "bar": "bar10",
+        "starterWeight": 92.5,
+        "primaryCompound": true
+      },
+      {
+        "id": "la4",
+        "block": "Superset B2",
+        "loc": "Downstairs",
+        "name": "Bench Leg Curl Attachment",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 15,
+        "step": 2.5,
+        "rest": 150,
+        "roundRest": 150,
+        "bar": "none",
+        "starterWeight": 15,
+        "primaryCompound": false
+      },
+      {
+        "id": "la5",
+        "block": "Superset C1",
+        "loc": "Downstairs",
+        "name": "Bulgarian Split Squat (DB)",
+        "sets": 2,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2,
+        "rest": 15,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 16,
+        "primaryCompound": false
+      },
+      {
+        "id": "la6",
+        "block": "Superset C2",
+        "loc": "Downstairs",
+        "name": "Standing Single-Leg Calf Raise",
+        "sets": 3,
+        "minReps": 12,
+        "maxReps": 16,
+        "step": 2,
+        "rest": 90,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 41,
+        "primaryCompound": false
+      }
+    ],
+    "Upper B (Alt)": [
+      {
+        "id": "ub1",
+        "block": "Block 1 (Solo)",
+        "loc": "Upstairs",
+        "name": "Neutral / Overhand Pull-Ups",
+        "sets": 3,
+        "minReps": 6,
+        "maxReps": 10,
+        "step": 1.25,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "none",
+        "starterWeight": 0,
+        "primaryCompound": false
+      },
+      {
+        "id": "ub2",
+        "block": "Superset A1",
+        "loc": "Downstairs",
+        "name": "Flat Dumbbell Bench Press",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2,
+        "rest": 15,
+        "roundRest": 180,
+        "bar": "db1",
+        "starterWeight": 22,
+        "primaryCompound": true
+      },
+      {
+        "id": "ub3",
+        "block": "Superset A2",
+        "loc": "Downstairs",
+        "name": "Barbell Bent-Over Row",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2.5,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "bar5",
+        "starterWeight": 45,
+        "primaryCompound": true
+      },
+      {
+        "id": "ub4",
+        "block": "Superset B1",
+        "loc": "Downstairs",
+        "name": "Half-Kneeling Single-Arm DB Press",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2,
+        "rest": 15,
+        "roundRest": 120,
+        "bar": "db1",
+        "starterWeight": 16,
+        "primaryCompound": false
+      },
+      {
+        "id": "ub5",
+        "block": "Superset B2",
+        "loc": "Downstairs",
+        "name": "Dumbbell Lateral Raises",
+        "sets": 3,
+        "minReps": 12,
+        "maxReps": 16,
+        "step": 1,
+        "rest": 120,
+        "roundRest": 120,
+        "bar": "db1",
+        "starterWeight": 7,
+        "primaryCompound": false
+      },
+      {
+        "id": "ub6",
+        "block": "Superset C1",
+        "loc": "Downstairs",
+        "name": "Hammer Curls (DB)",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 14,
+        "step": 1,
+        "rest": 15,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 13.5,
+        "primaryCompound": false
+      },
+      {
+        "id": "ub7",
+        "block": "Superset C2",
+        "loc": "Downstairs",
+        "name": "Close-Grip Barbell Bench Press",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2.5,
+        "rest": 90,
+        "roundRest": 90,
+        "bar": "bar5",
+        "starterWeight": 45,
+        "primaryCompound": false
+      }
+    ],
+    "Lower B (Alt)": [
+      {
+        "id": "lb1",
+        "block": "Superset A1",
+        "loc": "Downstairs",
+        "name": "Barbell Front Squat / Goblet Squat",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 150,
+        "bar": "bar10",
+        "starterWeight": 40,
+        "primaryCompound": true
+      },
+      {
+        "id": "lb2",
+        "block": "Superset A2",
+        "loc": "Downstairs",
+        "name": "Weighted Russian Twists / DB Side Bends",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 15,
+        "step": 2,
+        "rest": 180,
+        "roundRest": 180,
+        "bar": "db1",
+        "starterWeight": 10,
+        "primaryCompound": false
+      },
+      {
+        "id": "lb3",
+        "block": "Superset B1",
+        "loc": "Downstairs",
+        "name": "Barbell Romanian Deadlift (RDL)",
+        "sets": 3,
+        "minReps": 8,
+        "maxReps": 12,
+        "step": 2.5,
+        "rest": 15,
+        "roundRest": 150,
+        "bar": "bar10",
+        "starterWeight": 75,
+        "primaryCompound": true
+      },
+      {
+        "id": "lb4",
+        "block": "Superset B2",
+        "loc": "Downstairs",
+        "name": "Bench Leg Extension / Leg Curl",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 15,
+        "step": 2.5,
+        "rest": 150,
+        "roundRest": 150,
+        "bar": "none",
+        "starterWeight": 15,
+        "primaryCompound": false
+      },
+      {
+        "id": "lb5",
+        "block": "Superset C1",
+        "loc": "Downstairs",
+        "name": "Dumbbell Reverse Lunges",
+        "sets": 3,
+        "minReps": 10,
+        "maxReps": 14,
+        "step": 2,
+        "rest": 15,
+        "roundRest": 90,
+        "bar": "db1",
+        "starterWeight": 14,
+        "primaryCompound": false
+      },
+      {
+        "id": "lb6",
+        "block": "Superset C2",
+        "loc": "Downstairs",
+        "name": "Standing Calf Raises (Barbell/DB)",
+        "sets": 3,
+        "minReps": 12,
+        "maxReps": 16,
+        "step": 2,
+        "rest": 90,
+        "roundRest": 90,
+        "bar": "bar10",
+        "starterWeight": 30,
+        "primaryCompound": false
+      }
+    ]
+  },
+  "history": [
+    {
+      "id": "seed-dl-nov03",
+      "date": "2026-11-03",
+      "split": "Lower A (Fri)",
+      "exercise": "Conventional Barbell Deadlift",
+      "weight": 92.5,
+      "reps": [
+        5,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "seed-1",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Weighted / Bodyweight Chin-Ups",
+      "weight": 0,
+      "reps": [
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "seed-2",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Barbell Flat Bench Press",
+      "weight": 62.5,
+      "reps": [
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "seed-3",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Single-Arm Dumbbell Row on a Flat Bench",
+      "weight": 31,
+      "reps": [
+        8,
+        8,
+        7
+      ]
+    },
+    {
+      "id": "seed-4",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Barbell Overhead Press",
+      "weight": 35,
+      "reps": [
+        7,
+        7,
+        4
+      ]
+    },
+    {
+      "id": "seed-5",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Bent-Over Dumbbell Rear Delt Raises",
+      "weight": 6,
+      "reps": [
+        13,
+        13,
+        13
+      ]
+    },
+    {
+      "id": "seed-6",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Dumbbell Bicep Curls",
+      "weight": 13.5,
+      "reps": [
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "seed-7",
+      "date": "2026-11-30",
+      "split": "Upper A (Mon)",
+      "exercise": "Lying DB Skullcrushers (Flat Bench)",
+      "weight": 11,
+      "reps": [
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "log-1796187531358-usd7",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Barbell Back Squat",
+      "weight": 65,
+      "reps": [
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "log-1796187531359-dz2y",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Lying Bench Leg Raises",
+      "weight": 0,
+      "reps": [
+        10,
+        10,
+        30
+      ]
+    },
+    {
+      "id": "log-1796187531359-yt4n",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Barbell Romanian Deadlift (RDL)",
+      "weight": 72.5,
+      "reps": [
+        8,
+        8,
+        12
+      ]
+    },
+    {
+      "id": "log-1796187531359-1mkp",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Bench Leg Curl Attachment",
+      "weight": 15,
+      "reps": [
+        10,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "log-1796187531359-ewh1",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Bulgarian Split Squat (DB)",
+      "weight": 16,
+      "reps": [
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "log-1796187531359-6o2y",
+      "date": "2026-12-02",
+      "split": "Lower A (Fri)",
+      "exercise": "Standing Single-Leg Calf Raise",
+      "weight": 41,
+      "reps": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "log-1796622297820-ewlb",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Weighted / Bodyweight Chin-Ups",
+      "weight": 5,
+      "reps": [
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "log-1796622297820-sdhm",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Barbell Flat Bench Press",
+      "weight": 62.5,
+      "reps": [
+        7,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "log-1796622297820-t63h",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Single-Arm Dumbbell Row on a Flat Bench",
+      "weight": 31,
+      "reps": [
+        9,
+        9,
+        8
+      ]
+    },
+    {
+      "id": "log-1796622297821-lyep",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Barbell Overhead Press",
+      "weight": 35,
+      "reps": [
+        8,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "log-1796622297821-k4qq",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Standing Bent-Over Dumbbell Rear Delt Raises",
+      "weight": 6,
+      "reps": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "id": "log-1796622297821-oz2d",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Dumbbell Bicep Curls",
+      "weight": 13.5,
+      "reps": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "log-1796622297821-ufz4",
+      "date": "2026-12-07",
+      "split": "Upper A (Mon)",
+      "exercise": "Lying DB Skullcrushers (Flat Bench)",
+      "weight": 11,
+      "reps": [
+        11,
+        11,
+        8
+      ]
+    },
+    {
+      "id": "log-1796870926647-0",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Barbell Back Squat",
+      "weight": 65,
+      "reps": [
+        7,
+        7,
+        7
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796870926647-1",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Lying Bench Leg Raises",
+      "weight": 0,
+      "reps": [
+        15,
+        15,
+        15
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796870926647-2",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Barbell Romanian Deadlift (RDL)",
+      "weight": 72.5,
+      "reps": [
+        12,
+        12,
+        12
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796870926647-3",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Bench Leg Curl Attachment",
+      "weight": 15,
+      "reps": [
+        15,
+        15,
+        15
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796870926647-4",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Bulgarian Split Squat (DB)",
+      "weight": 16,
+      "reps": [
+        9,
+        9,
+        9
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796870926647-5",
+      "date": "2026-12-10",
+      "split": "Lower A (Fri)",
+      "exercise": "Standing Single-Leg Calf Raise",
+      "weight": 41,
+      "reps": [
+        12,
+        12,
+        12
+      ],
+      "startTime": "13:09",
+      "endTime": "13:48",
+      "durationMins": 39
+    },
+    {
+      "id": "log-1796966583776-0",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Neutral / Overhand Pull-Ups",
+      "weight": 0,
+      "reps": [
+        8,
+        8,
+        9
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-1",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Flat Dumbbell Bench Press",
+      "weight": 22,
+      "reps": [
+        8,
+        8,
+        12
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-2",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Barbell Bent-Over Row",
+      "weight": 45,
+      "reps": [
+        8,
+        8,
+        10
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-3",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Half-Kneeling Single-Arm DB Press",
+      "weight": 16,
+      "reps": [
+        8,
+        6,
+        5
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-4",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Dumbbell Lateral Raises",
+      "weight": 7,
+      "reps": [
+        12,
+        12,
+        8
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-5",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Hammer Curls (DB)",
+      "weight": 13.5,
+      "reps": [
+        10,
+        11,
+        16
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    },
+    {
+      "id": "log-1796966583776-6",
+      "date": "2026-12-11",
+      "split": "Upper B (Alt)",
+      "exercise": "Close-Grip Barbell Bench Press",
+      "weight": 45,
+      "reps": [
+        8,
+        8,
+        8
+      ],
+      "startTime": "15:38",
+      "endTime": "16:23",
+      "durationMins": 45
+    }
+  ],
+  "weighIns": []
+}
