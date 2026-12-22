@@ -1,6 +1,6 @@
 {
   "version": "10.4",
-  "updatedAt": "2026-12-22T06:40:36.941Z",
+  "updatedAt": "2026-12-22T06:43:17.096Z",
   "gym": {
     "bars": {
       "bar10": {
@@ -981,6 +981,95 @@
       "startTime": "16:30",
       "endTime": "17:33",
       "durationMins": 63
+    },
+    {
+      "id": "log-1797921795121-0",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Barbell Back Squat",
+      "weight": 65,
+      "reps": [
+        9,
+        9,
+        9
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
+    },
+    {
+      "id": "log-1797921795121-1",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Lying Bench Leg Raises",
+      "weight": 0,
+      "reps": [
+        15,
+        15,
+        15
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
+    },
+    {
+      "id": "log-1797921795121-2",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Conventional Barbell Deadlift",
+      "weight": 92.5,
+      "reps": [
+        6,
+        6,
+        7
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
+    },
+    {
+      "id": "log-1797921795121-3",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Bench Leg Curl Attachment",
+      "weight": 20,
+      "reps": [
+        12,
+        12,
+        20
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
+    },
+    {
+      "id": "log-1797921795121-4",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Bulgarian Split Squat (DB)",
+      "weight": 16,
+      "reps": [
+        11,
+        5
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
+    },
+    {
+      "id": "log-1797921795121-5",
+      "date": "2026-12-22",
+      "split": "Lower A (Fri)",
+      "exercise": "Standing Single-Leg Calf Raise",
+      "weight": 41,
+      "reps": [
+        13,
+        14,
+        14
+      ],
+      "startTime": "17:05",
+      "endTime": "17:43",
+      "durationMins": 38
     }
   ],
   "weighIns": [
