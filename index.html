@@ -17,6 +17,9 @@
       --emerald: #10b981;
       --emerald-dim: rgba(16, 185, 129, 0.14);
       --emerald-border: rgba(16, 185, 129, 0.42);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.42);
       --amber: #f59e0b;
       --amber-dim: rgba(245, 158, 11, 0.14);
       --amber-border: rgba(245, 158, 11, 0.42);
@@ -145,8 +148,8 @@
     }
 
     .main-tab.active {
-      background: var(--emerald);
-      color: #052e16;
+      background: var(--blue);
+      color: #ffffff;
     }
 
     /* Split Selector */
@@ -971,10 +974,9 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • Home Gym • v10.4</p>
+          <p>Double Progression • Home Gym • v10.5</p>
         </div>
         <div class="header-controls">
-          <button type="button" class="pill-btn" id="sync-btn" data-action="open-sync" title="GitHub Cloud Sync">☁️ Sync</button>
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock" title="Session duration">⏱ Ready</button>
           <button type="button" class="pill-btn active-emerald" id="readiness-btn" data-action="toggle-readiness">Normal (Push)</button>
           <button type="button" class="pill-btn" data-action="open-plates">🏋️ Plates</button>
@@ -1067,43 +1069,16 @@
       </div>
     </div>
   </div>
-<!-- GitHub Cloud Sync Modal -->
-  <div class="backdrop" id="sync-backdrop" data-close-modal="sync-backdrop">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>GitHub Cloud Sync</h3>
-        <button type="button" class="close-x" data-close-modal="sync-backdrop">✕</button>
-      </div>
-      <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">
-        Syncs your gym, routine, history, and weigh-ins to <code>sync-data/tracker-state.json</code> in your repo (same pattern as PantryFlow). Works across Chrome, PWA, and desktop.
-      </p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <div>
-          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">GitHub Owner</label>
-          <input type="text" id="sync-owner" class="dark-select" style="margin:0;" placeholder="tim505" />
-        </div>
-        <div>
-          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Repository</label>
-          <input type="text" id="sync-repo" class="dark-select" style="margin:0;" placeholder="Tracker" />
-        </div>
-      </div>
-      <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Fine-Grained GitHub Token (Contents: Read & Write)</label>
-      <input type="password" id="sync-token" class="dark-select" placeholder="github_pat_..." />
-      <div id="sync-status-line" style="font-size:11px;color:var(--emerald);margin:4px 0 12px;font-weight:700;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="btn-outline" data-action="sync-pull-now">Pull Latest</button>
-        <button type="button" class="btn-solid" data-action="save-sync-config">Save & Push Now</button>
-      </div>
-    </div>
-  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_4';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_5';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_4',
         'hypertrophy_tracker_v10_3',
         'hypertrophy_tracker_v10_2',
         'hypertrophy_tracker_v10',
@@ -1578,9 +1553,9 @@
       const DEFAULT_WORKOUTS = {
         'Upper A (Mon)': [
           { id: 'ua1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Weighted / Bodyweight Chin-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
-          { id: 'ua2', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Flat Bench Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 180, bar: 'bar10', starterWeight: 62.5, primaryCompound: true },
+          { id: 'ua2', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Flat Bench Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 180, bar: 'bar5', starterWeight: 62.5, primaryCompound: true },
           { id: 'ua3', block: 'Superset A2', loc: 'Downstairs', name: 'Single-Arm Dumbbell Row on a Flat Bench', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 180, roundRest: 180, bar: 'db1', starterWeight: 31, primaryCompound: false },
-          { id: 'ua4', block: 'Superset B1', loc: 'Downstairs', name: 'Standing Barbell Overhead Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 150, bar: 'bar10', starterWeight: 35, primaryCompound: true },
+          { id: 'ua4', block: 'Superset B1', loc: 'Downstairs', name: 'Standing Barbell Overhead Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 150, bar: 'bar5', starterWeight: 35, primaryCompound: true },
           { id: 'ua5', block: 'Superset B2', loc: 'Downstairs', name: 'Standing Bent-Over Dumbbell Rear Delt Raises', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 120, roundRest: 120, bar: 'db1', starterWeight: 6, primaryCompound: false },
           { id: 'ua6', block: 'Superset C1', loc: 'Downstairs', name: 'Dumbbell Bicep Curls', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 13.5, primaryCompound: false },
           { id: 'ua7', block: 'Superset C2', loc: 'Downstairs', name: 'Lying DB Skullcrushers (Flat Bench)', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 90, roundRest: 90, bar: 'db1', starterWeight: 11, primaryCompound: false }
@@ -1597,7 +1572,7 @@
           { id: 'ub1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Neutral / Overhand Pull-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
           { id: 'ub2', block: 'Superset A1', loc: 'Downstairs', name: 'Flat Dumbbell Bench Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 180, bar: 'db1', starterWeight: 22, primaryCompound: true },
           { id: 'ub3', block: 'Superset A2', loc: 'Downstairs', name: 'Barbell Bent-Over Row', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 180, roundRest: 180, bar: 'bar5', starterWeight: 45, primaryCompound: true },
-          { id: 'ub4', block: 'Superset B1', loc: 'Downstairs', name: 'Half-Kneeling Single-Arm DB Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 120, bar: 'db1', starterWeight: 16, primaryCompound: false },
+          { id: 'ub4', block: 'Superset B1', loc: 'Downstairs', name: 'Half-Kneeling Single-Arm DB Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 120, bar: 'db1', starterWeight: 14, primaryCompound: false },
           { id: 'ub5', block: 'Superset B2', loc: 'Downstairs', name: 'Dumbbell Lateral Raises', sets: 3, minReps: 12, maxReps: 16, step: 1, rest: 120, roundRest: 120, bar: 'db1', starterWeight: 7, primaryCompound: false },
           { id: 'ub6', block: 'Superset C1', loc: 'Downstairs', name: 'Hammer Curls (DB)', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 13.5, primaryCompound: false },
           { id: 'ub7', block: 'Superset C2', loc: 'Downstairs', name: 'Close-Grip Barbell Bench Press', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 90, roundRest: 90, bar: 'bar5', starterWeight: 45, primaryCompound: false }
@@ -1651,7 +1626,22 @@
         { id: 'log-1796966583776-3', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Half-Kneeling Single-Arm DB Press', weight: 16, reps: [8, 6, 5], startTime: '15:38', endTime: '16:23', durationMins: 45 },
         { id: 'log-1796966583776-4', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Dumbbell Lateral Raises', weight: 7, reps: [12, 12, 8], startTime: '15:38', endTime: '16:23', durationMins: 45 },
         { id: 'log-1796966583776-5', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Hammer Curls (DB)', weight: 13.5, reps: [10, 11, 16], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-6', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Close-Grip Barbell Bench Press', weight: 45, reps: [8, 8, 8], startTime: '15:38', endTime: '16:23', durationMins: 45 }
+        { id: 'log-1796966583776-6', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Close-Grip Barbell Bench Press', weight: 45, reps: [8, 8, 8], startTime: '15:38', endTime: '16:23', durationMins: 45 },
+
+        { id: 'log-1797222152259-0', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [9, 9, 7], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-1', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [7, 6, 4], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-2', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [9, 9, 9], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-3', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 8, 7], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-4', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 7, reps: [10, 10, 16], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-5', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [12, 12, 12], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-6', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 9], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+
+        { id: 'log-1797571483892-0', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [8, 8, 8], startTime: '15:46', endTime: '16:24', durationMins: 38 },
+        { id: 'log-1797571483892-1', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [15, 15, 15], startTime: '15:46', endTime: '16:24', durationMins: 38 },
+        { id: 'log-1797571483892-2', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [4, 3, 3], startTime: '15:46', endTime: '16:24', durationMins: 38 },
+        { id: 'log-1797571483892-3', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bench Leg Curl Attachment', weight: 17.5, reps: [10, 10, 17], startTime: '15:46', endTime: '16:24', durationMins: 38 },
+        { id: 'log-1797571483892-4', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [10, 10], startTime: '15:46', endTime: '16:24', durationMins: 38 },
+        { id: 'log-1797571483892-5', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [13, 13, 13], startTime: '15:46', endTime: '16:24', durationMins: 38 }
       ];
 
       let state = {
@@ -1665,8 +1655,7 @@
         sessionStartTs: null,
         selectedChartEx: 'Barbell Flat Bench Press',
         selectedPointIdx: null,
-        weighIns: [],
-        weighInDraft: 75.0
+        summaryRange: '4W'
       };
 
       let restInterval = null;
@@ -1674,214 +1663,6 @@
       let clockInterval = null;
       let currentSwapExId = null;
       let pendingConfirmCallback = null;
-      // ---------- GitHub Cloud Sync (sync-data/tracker-state.json) ----------
-      const SYNC_CONFIG_KEY = 'tracker_gh_sync_cfg';
-      const SYNC_BRANCH = 'sync-data';
-      const SYNC_PATH = 'tracker-state.json';
-      let syncRemoteSha = null;
-      let syncSaveTimer = null;
-      let syncStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
-      let lastSyncTime = null;
-
-      function getSyncConfig() {
-        try {
-          const raw = localStorage.getItem(SYNC_CONFIG_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return { owner: 'tim505', repo: 'Tracker', token: '' };
-      }
-
-      function saveSyncConfigObj(cfg) {
-        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
-      }
-
-      function encB64(str) {
-        const bytes = new TextEncoder().encode(str);
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        return btoa(bin);
-      }
-
-      function decB64(b64) {
-        const bin = atob(b64.replace(/\n/g, ''));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder().decode(bytes);
-      }
-
-      function updateSyncBtnUI() {
-        const btn = document.getElementById('sync-btn');
-        if (!btn) return;
-        const cfg = getSyncConfig();
-        if (!cfg.token) {
-          btn.textContent = '☁️ Sync';
-          btn.className = 'pill-btn';
-          return;
-        }
-        if (syncStatus === 'syncing') {
-          btn.textContent = '☁️ Syncing…';
-          btn.className = 'pill-btn active-amber';
-        } else if (syncStatus === 'error') {
-          btn.textContent = '☁️ Retry';
-          btn.className = 'pill-btn';
-          btn.style.borderColor = 'var(--red)';
-        } else {
-          btn.textContent = '☁️ Synced';
-          btn.className = 'pill-btn active-emerald';
-          btn.style.borderColor = '';
-        }
-        const statusEl = document.getElementById('sync-status-line');
-        if (statusEl) {
-          statusEl.textContent = lastSyncTime
-            ? 'Last synced: ' + lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            : (syncStatus === 'error' ? 'Sync failed — check token or repo name' : 'Ready to sync');
-        }
-      }
-
-      async function ensureTrackerSyncBranch(owner, repo, token) {
-        const headers = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token };
-        const refResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${SYNC_BRANCH}`, { headers });
-        if (refResp.ok) return true;
-        const mainResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/main`, { headers });
-        if (!mainResp.ok) return false;
-        const mainData = await mainResp.json();
-        const mainSha = mainData && mainData.object && mainData.object.sha;
-        if (!mainSha) return false;
-        const createResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
-          method: 'POST',
-          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ ref: 'refs/heads/' + SYNC_BRANCH, sha: mainSha })
-        });
-        return createResp.ok || createResp.status === 422;
-      }
-
-      async function pullTrackerFromGitHub(silent) {
-        const cfg = getSyncConfig();
-        if (!cfg.owner || !cfg.repo || !cfg.token) return;
-        if (!silent) { syncStatus = 'syncing'; updateSyncBtnUI(); }
-        try {
-          const resp = await fetch(
-            `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${SYNC_PATH}?ref=${SYNC_BRANCH}&t=${Date.now()}`,
-            { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token.trim() } }
-          );
-          if (resp.status === 404) {
-            syncStatus = 'synced';
-            updateSyncBtnUI();
-            return;
-          }
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const data = await resp.json();
-          if (data.sha && data.sha !== syncRemoteSha) {
-            syncRemoteSha = data.sha;
-            const parsed = JSON.parse(decB64(data.content || ''));
-            if (parsed && typeof parsed === 'object') {
-              const incomingHist = normalizeHistoryEntries(parsed.history || []);
-              if (incomingHist.length > 0) {
-                state.history = mergeHistory(state.history, incomingHist);
-              }
-              if (Array.isArray(parsed.weighIns)) {
-                const map = new Map();
-                (state.weighIns || []).forEach(w => { if (w && w.date) map.set(w.date, Number(w.weightKg)); });
-                parsed.weighIns.forEach(w => { if (w && w.date && w.weightKg) map.set(w.date, Number(w.weightKg)); });
-                state.weighIns = Array.from(map.entries())
-                  .map(([date, weightKg]) => ({ date, weightKg: Math.round(weightKg * 10) / 10 }))
-                  .sort((a, b) => a.date.localeCompare(b.date));
-              }
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              render();
-              if (!silent) showToast('Synced latest from GitHub!');
-            }
-          }
-          syncStatus = 'synced';
-          lastSyncTime = new Date();
-          updateSyncBtnUI();
-        } catch (err) {
-          syncStatus = 'error';
-          updateSyncBtnUI();
-          if (!silent) showToast('Pull failed: ' + err.message);
-        }
-      }
-
-      async function pushTrackerToGitHub(retryCount = 0) {
-        const cfg = getSyncConfig();
-        if (!cfg.owner || !cfg.repo || !cfg.token) return;
-        syncStatus = 'syncing';
-        updateSyncBtnUI();
-        try {
-          const owner = cfg.owner.trim();
-          const repo = cfg.repo.trim();
-          const token = cfg.token.trim();
-          await ensureTrackerSyncBranch(owner, repo, token);
-
-          if (!syncRemoteSha) {
-            const checkResp = await fetch(
-              `https://api.github.com/repos/${owner}/${repo}/contents/${SYNC_PATH}?ref=${SYNC_BRANCH}&t=${Date.now()}`,
-              { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token } }
-            );
-            if (checkResp.ok) {
-              const checkData = await checkResp.json();
-              syncRemoteSha = checkData.sha;
-            }
-          }
-
-          const payload = {
-            version: '10.4',
-            updatedAt: new Date().toISOString(),
-            gym: state.gym,
-            workouts: state.workouts,
-            history: state.history,
-            weighIns: state.weighIns || []
-          };
-          const body = {
-            message: 'Sync tracker state (' + payload.updatedAt + ')',
-            content: encB64(JSON.stringify(payload, null, 2)),
-            branch: SYNC_BRANCH
-          };
-          if (syncRemoteSha) body.sha = syncRemoteSha;
-
-          const putResp = await fetch(
-            `https://api.github.com/repos/${owner}/${repo}/contents/${SYNC_PATH}`,
-            {
-              method: 'PUT',
-              headers: {
-                Accept: 'application/vnd.github+json',
-                Authorization: 'Bearer ' + token,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify(body)
-            }
-          );
-          if (putResp.status === 409 && retryCount < 2) {
-            syncRemoteSha = null;
-            return pushTrackerToGitHub(retryCount + 1);
-          }
-          if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
-          const putData = await putResp.json();
-          if (putData && putData.content && putData.content.sha) syncRemoteSha = putData.content.sha;
-          syncStatus = 'synced';
-          lastSyncTime = new Date();
-          updateSyncBtnUI();
-        } catch (err) {
-          syncStatus = 'error';
-          updateSyncBtnUI();
-        }
-      }
-
-      function scheduleTrackerPush() {
-        const cfg = getSyncConfig();
-        if (!cfg.token) return;
-        clearTimeout(syncSaveTimer);
-        syncSaveTimer = setTimeout(() => pushTrackerToGitHub(0), 1500);
-      }
-
-      function openSyncModal() {
-        const cfg = getSyncConfig();
-        document.getElementById('sync-owner').value = cfg.owner || 'tim505';
-        document.getElementById('sync-repo').value = cfg.repo || 'Tracker';
-        document.getElementById('sync-token').value = cfg.token || '';
-        updateSyncBtnUI();
-        document.getElementById('sync-backdrop').classList.add('open');
-      }
 
       // ---------- Schema Normalizers & Auto-Repair ----------
       function normalizeSplitName(rawSplit) {
@@ -2031,7 +1812,7 @@
         const combined = [];
 
         const addEntry = item => {
-          const sig = item.date + '|' + item.exercise + '|' + item.weight + '|' + item.reps.join(',');
+          const sig = item.date + '|' + item.exercise;
           if ((item.id && idSet.has(item.id)) || sigSet.has(sig)) return;
           if (item.id) idSet.add(item.id);
           sigSet.add(sig);
@@ -2044,7 +1825,7 @@
         return combined.sort((a, b) => a.date.localeCompare(b.date));
       }
 
-      // ---------- Persistence & Auto-Heal on Startup ----------
+      // ---------- Persistence & Non-Destructive Auto-Migration ----------
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -2062,18 +1843,15 @@
             }
 
             const savedHist = normalizeHistoryEntries(parsed.history || parsed.logs || []);
-            state.history = mergeHistory(PREBAKED_HISTORY, savedHist);
+            state.history = mergeHistory(savedHist, PREBAKED_HISTORY);
             state.activeSession = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
             state.sessionStartTs = typeof parsed.sessionStartTs === 'number' ? parsed.sessionStartTs : null;
             if (parsed.selectedChartEx) state.selectedChartEx = parsed.selectedChartEx;
-            state.weighIns = Array.isArray(parsed.weighIns) ? parsed.weighIns : [];
-            if (state.weighIns.length > 0) {
-              state.weighInDraft = Number(state.weighIns[state.weighIns.length - 1].weightKg) || 75.0;
-            }
+            if (parsed.summaryRange) state.summaryRange = parsed.summaryRange;
             return;
           }
 
-          // Migrate from v10.3 / v10.2 or earlier keys while upgrading Lower A/B defaults
+          // Upgrade safely from v10.4 or earlier keys without overwriting user workouts/history
           let foundLegacyHist = [];
           for (const key of LEGACY_KEYS) {
             const legacyRaw = localStorage.getItem(key);
@@ -2082,17 +1860,15 @@
               if (old.gym) state.gym = normalizeGym(old.gym);
               const legacyWorkouts = old.workouts || old.routine;
               if (legacyWorkouts) {
-                const normalized = normalizeWorkouts(legacyWorkouts);
-                normalized['Lower A (Fri)'] = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS['Lower A (Fri)']));
-                normalized['Lower B (Alt)'] = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS['Lower B (Alt)']));
-                state.workouts = normalized;
+                state.workouts = normalizeWorkouts(legacyWorkouts);
               }
+              if (old.selectedChartEx) state.selectedChartEx = old.selectedChartEx;
               foundLegacyHist = normalizeHistoryEntries(old.history || old.logs || []);
               break;
             }
           }
 
-          state.history = mergeHistory(PREBAKED_HISTORY, foundLegacyHist);
+          state.history = mergeHistory(foundLegacyHist, PREBAKED_HISTORY);
           saveState();
         } catch (err) {
           state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
@@ -2105,7 +1881,6 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          scheduleTrackerPush();
         } catch (err) {
           showError('Could not save to localStorage: ' + err.message);
         }
@@ -2753,6 +2528,14 @@
         return m + ':' + s;
       }
 
+      function formatShortDate(iso) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const parts = String(iso || '').split('-');
+        if (parts.length !== 3) return iso;
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return parseInt(parts[2], 10) + ' ' + months[mIdx];
+      }
+
       function playChime() {
         try {
           if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
@@ -2934,7 +2717,7 @@
             const bestRep = Math.max(...h.reps);
             const e1 = h.weight > 0 ? h.weight * (1 + bestRep / 30) : bestRep;
             points.push({
-              date: h.date.slice(5),
+              date: formatShortDate(h.date),
               fullDate: h.date,
               e1rm: Math.round(e1 * 10) / 10,
               setText: h.weight + 'kg × [' + h.reps.join(', ') + ']'
@@ -2942,6 +2725,7 @@
           });
 
         const prVal = points.length ? Math.max(...points.map(p => p.e1rm)) : 0;
+        const peakIdx = points.length ? points.findIndex(p => p.e1rm === prVal) : -1;
         const selIdx = state.selectedPointIdx !== null && points[state.selectedPointIdx]
           ? state.selectedPointIdx
           : points.length - 1;
@@ -2950,38 +2734,65 @@
         if (points.length === 0) {
           lineSvg = '<div style="padding:24px;text-align:center;font-size:12px;color:var(--muted);">No logs yet for ' + state.selectedChartEx + '.</div>';
         } else {
-          const W = 320, H = 135, padX = 24, padY = 22;
+          const W = 340, H = 165, padL = 38, padR = 18, padT = 22, padB = 26;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
           const vals = points.map(p => p.e1rm);
-          const minV = Math.min(...vals) * 0.96;
-          const maxV = Math.max(...vals) * 1.03 || 10;
-          const spanV = Math.max(1, maxV - minV);
+          const rawMin = Math.min(...vals);
+          const rawMax = Math.max(...vals);
+          const tickStep = (rawMax - rawMin) <= 10 ? 2.5 : 5;
+          let minV = Math.floor((rawMin - tickStep * 0.5) / tickStep) * tickStep;
+          let maxV = Math.ceil((rawMax + tickStep * 0.5) / tickStep) * tickStep;
+          if (maxV <= minV) maxV = minV + tickStep * 2;
+          const spanV = maxV - minV;
+
+          const yTicks = [];
+          const stepCount = Math.max(2, Math.min(5, Math.round(spanV / tickStep)));
+          const actualStep = spanV / stepCount;
+          for (let t = 0; t <= stepCount; t++) {
+            const val = Math.round((minV + actualStep * t) * 10) / 10;
+            const y = padT + plotH - ((val - minV) / spanV) * plotH;
+            yTicks.push({ val, y });
+          }
 
           const coords = points.map((p, i) => {
-            const x = points.length === 1 ? W / 2 : padX + (i / (points.length - 1)) * (W - padX * 2);
-            const y = H - padY - ((p.e1rm - minV) / spanV) * (H - padY * 2);
-            return { x, y, date: p.date, idx: i };
+            const x = points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+            const y = padT + plotH - ((p.e1rm - minV) / spanV) * plotH;
+            return { x, y, date: p.date, e1rm: p.e1rm, idx: i };
           });
 
+          const selCoord = coords[selIdx] || coords[coords.length - 1];
           const polyPts = coords.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
-          const areaPts = coords[0].x.toFixed(1) + ',' + (H - padY) + ' ' + polyPts + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + (H - padY);
+          const areaPts = coords[0].x.toFixed(1) + ',' + (padT + plotH) + ' ' + polyPts + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + (padT + plotH);
+
+          const labelIndices = new Set([0, peakIdx, coords.length - 1]);
 
           lineSvg =
             '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
               '<defs>' +
                 '<linearGradient id="e1Grad" x1="0" y1="0" x2="0" y2="1">' +
-                  '<stop offset="0%" stop-color="#10b981" stop-opacity="0.35" />' +
-                  '<stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />' +
+                  '<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32" />' +
+                  '<stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />' +
                 '</linearGradient>' +
               '</defs>' +
-              '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#243242" stroke-width="1" />' +
-              (coords.length > 1 ? '<polygon points="' + areaPts + '" fill="url(#e1Grad)" />' : '') +
-              (coords.length > 1 ? '<polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '" />' : '') +
-              coords.map(c => (
-                '<g style="cursor:pointer;" data-chart-pt="' + c.idx + '">' +
-                  '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (c.idx === selIdx ? 5.5 : 4) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#10b981') + '" stroke="#0b1117" stroke-width="1.5" />' +
-                  '<text x="' + c.x + '" y="' + (H - 6) + '" fill="#9ca3af" font-size="8.5" text-anchor="middle">' + c.date + '</text>' +
-                '</g>'
+              yTicks.map(t => (
+                '<line x1="' + padL + '" y1="' + t.y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + t.y.toFixed(1) + '" stroke="#243242" stroke-width="1" stroke-dasharray="3,3" />' +
+                '<text x="' + (padL - 5) + '" y="' + (t.y + 3).toFixed(1) + '" fill="#9ca3af" font-size="8.5" text-anchor="end">' + t.val + 'kg</text>'
               )).join('') +
+              (selCoord ? '<line x1="' + selCoord.x.toFixed(1) + '" y1="' + padT + '" x2="' + selCoord.x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#fcd34d" stroke-width="1" stroke-dasharray="3,2" opacity="0.7" />' : '') +
+              (coords.length > 1 ? '<polygon points="' + areaPts + '" fill="url(#e1Grad)" />' : '') +
+              (coords.length > 1 ? '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '" />' : '') +
+              coords.map(c => {
+                const showVal = labelIndices.has(c.idx) || c.idx === selIdx;
+                return (
+                  '<g style="cursor:pointer;" data-chart-pt="' + c.idx + '">' +
+                    '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="10" fill="transparent" />' +
+                    '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (c.idx === selIdx ? 5.5 : 4) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#10b981') + '" stroke="#0b1117" stroke-width="1.5" />' +
+                    (showVal ? '<text x="' + c.x.toFixed(1) + '" y="' + Math.max(10, c.y - 8).toFixed(1) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#e5e7eb') + '" font-size="8.5" font-weight="700" text-anchor="middle">' + c.e1rm + 'kg</text>' : '') +
+                    '<text x="' + c.x.toFixed(1) + '" y="' + (H - 6) + '" fill="#9ca3af" font-size="8.5" text-anchor="middle">' + c.date + '</text>' +
+                  '</g>'
+                );
+              }).join('') +
             '</svg>';
         }
 
@@ -3063,6 +2874,12 @@
         });
 
         const inspected = points[selIdx];
+        const deltaStart = (inspected && points.length > 1)
+          ? Math.round((inspected.e1rm - points[0].e1rm) * 10) / 10
+          : 0;
+        const deltaStr = points.length > 1
+          ? ' (' + (deltaStart >= 0 ? '+' : '') + deltaStart + ' kg vs start)'
+          : '';
 
         return (
           '<div class="card">' +
@@ -3076,8 +2893,8 @@
             '<div class="svg-wrap">' + lineSvg + '</div>' +
             (inspected ? (
               '<div class="point-inspector">' +
-                '<span><strong>' + inspected.fullDate + '</strong> • ' + inspected.setText + '</span>' +
-                '<span><strong>e1RM: ' + inspected.e1rm + ' kg</strong></span>' +
+                '<span><strong>' + inspected.date + '</strong> • ' + inspected.setText + '</span>' +
+                '<span><strong>' + inspected.e1rm + ' kg</strong>' + deltaStr + '</span>' +
               '</div>'
             ) : '') +
           '</div>' +
@@ -3088,47 +2905,6 @@
             '</div>' +
             '<div class="svg-wrap">' + volSvg + '</div>' +
           '</div>' +
-(function () {
-            const wList = (state.weighIns || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-            const todayStr = new Date().toISOString().slice(0, 10);
-            const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-            const recent7 = wList.filter(w => w.date >= sevenDaysAgo && w.date <= todayStr);
-            const avg7 = recent7.length
-              ? (recent7.reduce((a, b) => a + Number(b.weightKg), 0) / recent7.length).toFixed(1)
-              : null;
-            const latestItems = wList.slice(-4).reverse();
-
-            return (
-              '<div class="card">' +
-                '<div class="chart-header">' +
-                  '<h3 class="chart-title">Morning Weigh-In (Fallback)</h3>' +
-                  '<span class="pr-badge" style="background:var(--emerald-dim);border-color:var(--emerald-border);color:#6ee7b7;">' +
-                    (avg7 ? '7d Avg: ' + avg7 + ' kg (' + recent7.length + ')' : 'No 7d data') +
-                  '</span>' +
-                '</div>' +
-                '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:8px;">' +
-                  '<div class="stepper" style="padding:4px;">' +
-                    '<button type="button" class="step-btn" data-action="weighin-minus">−</button>' +
-                    '<div class="step-input-wrap">' +
-                      '<input type="number" inputmode="decimal" step="0.1" min="30" max="200" id="weighin-input" class="num-input" style="width:56px;font-size:14px;" value="' + Number(state.weighInDraft || 75).toFixed(1) + '" />' +
-                      '<span class="unit-lbl">kg</span>' +
-                    '</div>' +
-                    '<button type="button" class="step-btn" data-action="weighin-plus">+</button>' +
-                  '</div>' +
-                  '<button type="button" class="btn-solid" style="padding:10px 14px;" data-action="save-weighin">Log Today</button>' +
-                '</div>' +
-                (latestItems.length
-                  ? latestItems.map(w => (
-                      '<div class="hist-line">' +
-                        '<span>' + w.date + '</span>' +
-                        '<span><strong>' + Number(w.weightKg).toFixed(1) + ' kg</strong> ' +
-                        '<button type="button" class="mini-btn" style="padding:2px 6px;margin-left:6px;border-color:rgba(239,68,68,0.45);color:#fca5a5;" data-del-weighin="' + w.date + '">✕</button></span>' +
-                      '</div>'
-                    )).join('')
-                  : '<div style="font-size:11px;color:var(--muted);">Auto-pulled from Garmin when Aria syncs; log here as fallback.</div>') +
-              '</div>'
-            );
-          })() +
           '<div class="card">' +
             '<div class="chart-header">' +
               '<h3 class="chart-title">Weekly Working Sets (Target: 6–12)</h3>' +
@@ -3204,6 +2980,23 @@
             }).join('');
 
         return (
+          '<div class="card">' +
+            '<div class="chart-header">' +
+              '<h3 class="chart-title">Quick Share &amp; CSV Export</h3>' +
+              '<div class="seg-group">' +
+                ['4W', '12W', 'All'].map(r => (
+                  '<button type="button" class="seg-btn ' + (state.summaryRange === r ? 'active' : '') + '" data-summary-range="' + r + '">' + r + '</button>'
+                )).join('') +
+              '</div>' +
+            '</div>' +
+            '<p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">' +
+              'Copy a compact mobile-friendly summary for coaching check-ins, or export a flat CSV for Excel / deep longitudinal analysis.' +
+            '</p>' +
+            '<div class="alt-btns">' +
+              '<button type="button" class="btn-solid" style="background:var(--blue);color:#ffffff;" data-action="copy-summary">Copy Summary (' + state.summaryRange + ')</button>' +
+              '<button type="button" class="btn-outline" data-action="export-csv">Export CSV</button>' +
+            '</div>' +
+          '</div>' +
           logsHtml +
           '<div class="card">' +
             '<h3 class="chart-title" style="margin-bottom:6px;">Backup, Restore &amp; Routine Tools</h3>' +
@@ -3223,15 +3016,106 @@
         );
       }
 
+      function copyProgressSummary() {
+        const range = state.summaryRange || '4W';
+        const sortedAll = state.history.slice().sort((a, b) => a.date.localeCompare(b.date));
+        if (sortedAll.length === 0) {
+          showToast('No logged history yet');
+          return;
+        }
+        const latestMs = new Date(sortedAll[sortedAll.length - 1].date + 'T12:00:00Z').getTime();
+        const cutoffDays = range === '4W' ? 28 : (range === '12W' ? 84 : 99999);
+        const filtered = sortedAll.filter(h => {
+          const itemMs = new Date(h.date + 'T12:00:00Z').getTime();
+          return (latestMs - itemMs) <= cutoffDays * 24 * 60 * 60 * 1000;
+        });
+
+        const byEx = new Map();
+        const sessionSet = new Set();
+        filtered.forEach(h => {
+          sessionSet.add(h.date + '|' + h.split);
+          if (!byEx.has(h.exercise)) byEx.set(h.exercise, []);
+          byEx.get(h.exercise).push(h);
+        });
+
+        const lines = [];
+        const startLabel = formatShortDate(filtered[0].date);
+        const endLabel = formatShortDate(filtered[filtered.length - 1].date);
+        lines.push('Period: ' + range + ' (' + startLabel + ' – ' + endLabel + ') | Sessions: ' + sessionSet.size);
+
+        byEx.forEach((arr, name) => {
+          const e1 = h => {
+            const best = Math.max(...h.reps);
+            return h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
+          };
+          const first = arr[0];
+          const last = arr[arr.length - 1];
+          const peakVal = Math.max(...arr.map(e1));
+          const delta = Math.round((e1(last) - e1(first)) * 10) / 10;
+          if (range === '4W') {
+            lines.push('- ' + name + ': ' + first.weight + 'kg [' + first.reps.join(',') + '] → ' + last.weight + 'kg [' + last.reps.join(',') + '] (e1RM ' + e1(last) + 'kg, ' + (delta >= 0 ? '+' : '') + delta + 'kg)');
+          } else {
+            lines.push('- ' + name + ' (' + arr.length + '×): ' + e1(first) + ' → Peak ' + peakVal + ' → ' + e1(last) + 'kg (' + (delta >= 0 ? '+' : '') + delta + 'kg)');
+          }
+        });
+
+        const text = lines.join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied ' + range + ' summary to clipboard!');
+        } catch (e) {
+          showToast('Could not copy automatically');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const header = 'date,split,exercise,weight_kg,reps,e1rm,duration_mins';
+        const rows = state.history
+          .slice()
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map(h => {
+            const best = Math.max(...h.reps);
+            const e1 = h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
+            const esc = s => '"' + String(s || '').replace(/"/g, '""') + '"';
+            return [
+              h.date,
+              esc(h.split),
+              esc(h.exercise),
+              h.weight,
+              esc(h.reps.join(' ')),
+              e1,
+              h.durationMins || ''
+            ].join(',');
+          });
+
+        const csvContent = [header].concat(rows).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hypertrophy_history_v10_5.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV (' + rows.length + ' rows)!');
+      }
+
       function exportJson() {
         const box = document.getElementById('json-io-box');
         if (!box) return;
         const payload = JSON.stringify({
-          version: '10.4',
+          version: '10.5',
           gym: state.gym,
           workouts: state.workouts,
-          history: state.history,
-          weighIns: state.weighIns || []
+          history: state.history
         }, null, 2);
         box.value = payload;
         box.select();
@@ -3271,14 +3155,6 @@
             const incomingHist = normalizeHistoryEntries(parsed.history || parsed.logs || []);
             if (incomingHist.length > 0) {
               state.history = mergeHistory(state.history, incomingHist);
-            }
-            if (Array.isArray(parsed.weighIns)) {
-              const map = new Map();
-              (state.weighIns || []).forEach(w => { if (w && w.date) map.set(w.date, Number(w.weightKg)); });
-              parsed.weighIns.forEach(w => { if (w && w.date && w.weightKg) map.set(w.date, Number(w.weightKg)); });
-              state.weighIns = Array.from(map.entries())
-                .map(([date, weightKg]) => ({ date, weightKg: Math.round(weightKg * 10) / 10 }))
-                .sort((a, b) => a.date.localeCompare(b.date));
             }
           }
 
@@ -3402,12 +3278,10 @@
             return;
           }
 
-          // Delete Weigh-In
-          if (btn.dataset.delWeighin) {
-            const delWDate = btn.dataset.delWeighin;
-            state.weighIns = (state.weighIns || []).filter(w => w.date !== delWDate);
+          // Summary Range Toggle
+          if (btn.dataset.summaryRange) {
+            state.summaryRange = btn.dataset.summaryRange;
             saveState();
-            showToast('Weigh-in removed');
             render();
             return;
           }
@@ -3466,52 +3340,12 @@
             case 'finish-session':
               finishSession();
               break;
-            case 'weighin-minus':
-              state.weighInDraft = Math.max(30, Math.round(((Number(state.weighInDraft) || 75) - 0.1) * 10) / 10);
-              render();
+            case 'copy-summary':
+              copyProgressSummary();
               break;
-            case 'weighin-plus':
-              state.weighInDraft = Math.min(200, Math.round(((Number(state.weighInDraft) || 75) + 0.1) * 10) / 10);
-              render();
+            case 'export-csv':
+              exportCsv();
               break;
-            case 'save-weighin': {
-              const wInput = document.getElementById('weighin-input');
-              const val = wInput ? parseFloat(wInput.value) : Number(state.weighInDraft);
-              if (!isNaN(val) && val > 0) {
-                const rounded = Math.round(val * 10) / 10;
-                const todayStr = new Date().toISOString().slice(0, 10);
-                state.weighInDraft = rounded;
-                state.weighIns = (state.weighIns || [])
-                  .filter(w => w.date !== todayStr)
-                  .concat([{ date: todayStr, weightKg: rounded }])
-                  .sort((a, b) => a.date.localeCompare(b.date));
-                saveState();
-                showToast('Logged ' + rounded.toFixed(1) + ' kg for ' + todayStr);
-                render();
-              }
-              break;
-            }
-            case 'open-sync':
-              openSyncModal();
-              break;
-            case 'sync-pull-now':
-              pullTrackerFromGitHub(false);
-              break;
-            case 'save-sync-config': {
-              const owner = (document.getElementById('sync-owner').value || 'tim505').trim();
-              const repo = (document.getElementById('sync-repo').value || 'Tracker').trim();
-              const token = (document.getElementById('sync-token').value || '').trim();
-              saveSyncConfigObj({ owner, repo, token });
-              closeModalById('sync-backdrop');
-              if (token) {
-                pushTrackerToGitHub(0);
-                showToast('Sync enabled — pushing to GitHub…');
-              } else {
-                updateSyncBtnUI();
-                showToast('Sync token cleared');
-              }
-              break;
-            }
             case 'export-json':
               exportJson();
               break;
@@ -3521,7 +3355,7 @@
             case 'restore-routines':
               openConfirmModal(
                 'Restore Default 4-Split Routine?',
-                'This resets Upper A, Lower A, Upper B, and Lower B to the v10.4 routine while keeping 100% of your logged workout history.',
+                'This resets Upper A, Lower A, Upper B, and Lower B to the v10.5 routine while keeping 100% of your logged workout history.',
                 function () {
                   state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
                   state.activeSession = {};
@@ -3535,7 +3369,7 @@
             case 'reset-all':
               openConfirmModal(
                 'Reset All Data?',
-                'This clears local modifications and restores the default v10.4 routine and pre-baked baseline logs.',
+                'This clears local modifications and restores the default v10.5 routine and pre-baked baseline logs.',
                 function () {
                   localStorage.removeItem(STORAGE_KEY);
                   state.gym = JSON.parse(JSON.stringify(DEFAULT_GYM));
@@ -3545,7 +3379,7 @@
                   state.sessionStartTs = null;
                   state.activeSplit = 'Upper A (Mon)';
                   saveState();
-                  showToast('All data reset to v10.4 baseline');
+                  showToast('All data reset to v10.5 baseline');
                   render();
                 }
               );
@@ -3568,13 +3402,6 @@
             return;
           }
 
-
-          if (target.id === 'weighin-input') {
-            const val = parseFloat(target.value);
-            if (!isNaN(val)) state.weighInDraft = Math.round(val * 10) / 10;
-            return;
-          }
-
           if (target.id === 'chart-ex-select') {
             state.selectedChartEx = target.value;
             state.selectedPointIdx = null;
@@ -3593,11 +3420,6 @@
           clockInterval = setInterval(updateSessionClockUI, 30000);
           bindEvents();
           render();
-          updateSyncBtnUI();
-          pullTrackerFromGitHub(true);
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') pullTrackerFromGitHub(true);
-          });
         } catch (err) {
           showError('Initialization error: ' + err.message);
         }
