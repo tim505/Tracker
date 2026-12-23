@@ -1,6 +1,6 @@
 {
   "version": "10.4",
-  "updatedAt": "2026-12-23T06:07:29.904Z",
+  "updatedAt": "2026-12-23T06:08:17.623Z",
   "gym": {
     "bars": {
       "bar10": {
@@ -1070,6 +1070,111 @@
       "startTime": "17:05",
       "endTime": "17:43",
       "durationMins": 38
+    },
+    {
+      "id": "log-1798006096114-0",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Neutral / Overhand Pull-Ups",
+      "weight": 0,
+      "reps": [
+        9,
+        9,
+        10
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-1",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Flat Dumbbell Bench Press",
+      "weight": 22,
+      "reps": [
+        10,
+        10,
+        12
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-2",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Barbell Bent-Over Row",
+      "weight": 45,
+      "reps": [
+        9,
+        9,
+        10
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-3",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Half-Kneeling Single-Arm DB Press",
+      "weight": 16,
+      "reps": [
+        8,
+        6,
+        6
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-4",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Dumbbell Lateral Raises",
+      "weight": 7,
+      "reps": [
+        12,
+        12,
+        9
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-5",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Hammer Curls (DB)",
+      "weight": 14.5,
+      "reps": [
+        10,
+        10,
+        17
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
+    },
+    {
+      "id": "log-1798006096114-6",
+      "date": "2026-12-23",
+      "split": "Upper B (Alt)",
+      "exercise": "Close-Grip Barbell Bench Press",
+      "weight": 45,
+      "reps": [
+        9,
+        9,
+        9
+      ],
+      "startTime": "16:22",
+      "endTime": "17:08",
+      "durationMins": 46
     }
   ],
   "weighIns": [
