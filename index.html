@@ -69,6 +69,69 @@
       margin-bottom: 10px;
     }
 
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active-emerald {
+      background: var(--emerald-dim);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .pill-btn.active-amber {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
     /* Body Weight Log Inputs & List */
     .bw-form {
       display: grid;
@@ -934,7 +997,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • Local Time • v10.7</p>
+          <p>Double Progression • v10.7</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
