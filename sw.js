@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hypertrophy-tracker-v11';
+const CACHE_NAME = 'hypertrophy-tracker-v12';
 const ASSETS = ['/Tracker/', '/Tracker/index.html', '/Tracker/manifest.json'];
 
 self.addEventListener('install', (event) => {
