@@ -69,49 +69,62 @@
       margin-bottom: 10px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #ffffff;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--emerald);
-      font-weight: 700;
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+    /* Body Weight Log Inputs & List */
+    .bw-form {
+      display: grid;
+      grid-template-columns: 1fr 105px 68px;
       gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .pill-btn {
-      background: var(--card-2);
+    .bw-input {
+      background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11px;
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
+      outline: none;
+      width: 100%;
+    }
+
+    .bw-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .bw-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       gap: 4px;
-      transition: transform 0.12s ease, background-color 0.15s ease;
-      touch-action: manipulation;
     }
 
-    .pill-btn:active {
-      transform: scale(0.96);
+    .bw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
     }
 
-    .pill-btn.active-emerald {
+    .bw-source {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+      text-transform: uppercase;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: #93c5fd;
+    }
+
+    .bw-source.manual {
       background: var(--emerald-dim);
       border-color: var(--emerald-border);
       color: #6ee7b7;
@@ -921,7 +934,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • Local Time • v10.6</p>
+          <p>Double Progression • Local Time • v10.7</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
@@ -1006,9 +1019,10 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '10.6';
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_6';
+      const APP_VERSION = '10.7';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_7';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_6',
         'hypertrophy_tracker_v10_5',
         'hypertrophy_tracker_v10_4',
         'hypertrophy_tracker_v10_3',
@@ -1216,6 +1230,11 @@
         { id: 'seed-dec24-lb4', date: '2026-12-24', split: 'Lower B (Alt)', exercise: 'Lying Leg Curl', weight: 15, reps: [12, 15, 16], durationMins: 38, mode: 'home' }
       ];
 
+      const PREBAKED_BODY_WEIGHT = [
+        { date: '2026-12-22', weight: 73.6, source: 'Aria' },
+        { date: '2026-12-23', weight: 73.3, source: 'Aria' }
+      ];
+
       let state = {
         version: APP_VERSION,
         activeTab: 'workout',
@@ -1226,6 +1245,7 @@
         gym: JSON.parse(JSON.stringify(DEFAULT_GYM)),
         workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
         history: JSON.parse(JSON.stringify(PREBAKED_HISTORY)),
+        bodyWeight: JSON.parse(JSON.stringify(PREBAKED_BODY_WEIGHT)),
         activeSession: {},
         sessionStartTs: null,
         selectedChartEx: 'Barbell Flat Bench Press',
@@ -1285,9 +1305,28 @@
           sigSet.add(sig);
           out.push(item);
         };
-        existingList.forEach(add);
-        incomingList.forEach(add);
+        (existingList || []).forEach(add);
+        (incomingList || []).forEach(add);
         return out.sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function mergeBodyWeight(existingList, incomingList) {
+        const byDate = new Map();
+        const add = item => {
+          if (!item || !item.date) return;
+          const w = Number(item.weight);
+          if (!isFinite(w) || w <= 0) return;
+          if (!byDate.has(item.date)) {
+            byDate.set(item.date, {
+              date: item.date,
+              weight: Math.round(w * 10) / 10,
+              source: item.source || 'Manual'
+            });
+          }
+        };
+        (existingList || []).forEach(add);
+        (incomingList || []).forEach(add);
+        return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
       }
 
       function loadState() {
@@ -1302,6 +1341,12 @@
               }
             }
           }
+          let legacyBw = [];
+          try {
+            const rawBw = localStorage.getItem('bw_log');
+            if (rawBw) legacyBw = JSON.parse(rawBw);
+          } catch (e) { /* ignore malformed legacy bw_log */ }
+
           if (raw) {
             const parsed = JSON.parse(raw);
             state.version = APP_VERSION;
@@ -1317,10 +1362,14 @@
             const rawHist = Array.isArray(parsed.history) ? parsed.history : [];
             const remapped = remapLegAttachmentHistory(rawHist);
             state.history = mergeHistory(remapped, PREBAKED_HISTORY);
+            const parsedBw = Array.isArray(parsed.bodyWeight) ? parsed.bodyWeight : [];
+            state.bodyWeight = mergeBodyWeight(parsedBw.concat(Array.isArray(legacyBw) ? legacyBw : []), PREBAKED_BODY_WEIGHT);
             state.activeSession = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
             state.sessionStartTs = typeof parsed.sessionStartTs === 'number' ? parsed.sessionStartTs : null;
             if (parsed.selectedChartEx) state.selectedChartEx = parsed.selectedChartEx;
             if (parsed.summaryRange) state.summaryRange = parsed.summaryRange;
+          } else {
+            state.bodyWeight = mergeBodyWeight(Array.isArray(legacyBw) ? legacyBw : [], PREBAKED_BODY_WEIGHT);
           }
           saveState();
         } catch (e) {
@@ -1747,6 +1796,46 @@
           });
         });
 
+        // Body Weight Trend SVG (compact card below Weekly Working Sets)
+        let bwCardHtml = '';
+        const bwList = Array.isArray(state.bodyWeight) ? state.bodyWeight.slice().sort((a, b) => a.date.localeCompare(b.date)) : [];
+        if (bwList.length > 0) {
+          const bwAvg = Math.round((bwList.slice(-7).reduce((a, b) => a + b.weight, 0) / Math.min(7, bwList.length)) * 10) / 10;
+          const W = 340, H = 125, padL = 38, padR = 20, padT = 18, padB = 24;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
+          const vals = bwList.map(p => p.weight);
+          const minV = Math.floor((Math.min(...vals) - 0.5) * 2) / 2;
+          const maxV = Math.ceil((Math.max(...vals) + 0.5) * 2) / 2;
+          const spanV = Math.max(1, maxV - minV);
+          const coords = bwList.map((p, i) => ({
+            x: bwList.length === 1 ? padL + plotW / 2 : padL + (i / (bwList.length - 1)) * plotW,
+            y: padT + plotH - ((p.weight - minV) / spanV) * plotH,
+            date: formatShortDate(p.date),
+            w: p.weight.toFixed(1)
+          }));
+          const poly = coords.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+          const bwSvg =
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
+              '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" stroke="#263554" stroke-width="1" stroke-dasharray="3,3" />' +
+              '<text x="' + (padL - 5) + '" y="' + (padT + 3) + '" fill="#94a3b8" font-size="8.5" text-anchor="end">' + maxV.toFixed(1) + '</text>' +
+              '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#263554" stroke-width="1" stroke-dasharray="3,3" />' +
+              '<text x="' + (padL - 5) + '" y="' + (padT + plotH + 3) + '" fill="#94a3b8" font-size="8.5" text-anchor="end">' + minV.toFixed(1) + '</text>' +
+              (coords.length > 1 ? '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + poly + '" />' : '') +
+              coords.map(c => (
+                '<g>' +
+                  '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4" fill="#10b981" stroke="#0b1120" stroke-width="1.5" />' +
+                  '<text x="' + c.x.toFixed(1) + '" y="' + Math.max(10, c.y - 7).toFixed(1) + '" fill="#f3f4f6" font-size="8.5" font-weight="700" text-anchor="middle">' + c.w + 'kg</text>' +
+                  '<text x="' + c.x.toFixed(1) + '" y="' + (H - 6) + '" fill="#94a3b8" font-size="8.5" text-anchor="middle">' + c.date + '</text>' +
+                '</g>'
+              )).join('') +
+            '</svg>';
+          bwCardHtml =
+            '<div class="card">' +
+              '<div class="chart-header"><h3 class="chart-title">Body Weight Trend</h3><span class="pr-badge" style="background:var(--blue-dim);border-color:var(--blue-border);color:#93c5fd;">Avg: ' + bwAvg.toFixed(1) + ' kg</span></div>' +
+              '<div class="svg-wrap">' + bwSvg + '</div>' +
+            '</div>';
+        }
+
         return (
           '<div class="card">' +
             '<div class="chart-header"><h3 class="chart-title">Estimated 1RM (e1RM)</h3><span class="pr-badge">🏆 PR: ' + prVal + ' kg</span></div>' +
@@ -1771,11 +1860,28 @@
                 '</div>'
               );
             }).join('') +
-          '</div>'
+          '</div>' +
+          bwCardHtml
         );
       }
 
       function renderHistoryView() {
+        const bwList = Array.isArray(state.bodyWeight) ? state.bodyWeight.slice().sort((a, b) => b.date.localeCompare(a.date)) : [];
+        const bwAvgVal = bwList.length
+          ? (bwList.slice(0, 7).reduce((a, b) => a + b.weight, 0) / Math.min(7, bwList.length)).toFixed(1) + ' kg avg'
+          : 'No logs';
+        const bwRowsHtml = bwList.length
+          ? bwList.map(entry => (
+              '<div class="bw-row">' +
+                '<div><span>' + formatShortDate(entry.date) + '</span><span class="bw-source ' + (String(entry.source || '').toLowerCase() === 'manual' ? 'manual' : '') + '">' + (entry.source || 'Manual') + '</span></div>' +
+                '<div style="display:flex;align-items:center;gap:8px;">' +
+                  '<strong>' + Number(entry.weight).toFixed(1) + ' kg</strong>' +
+                  '<button type="button" class="mini-btn" style="color:#fca5a5;" data-del-bw-date="' + entry.date + '">✕</button>' +
+                '</div>' +
+              '</div>'
+            )).join('')
+          : '<div style="font-size:11.5px;color:var(--muted);padding:4px 0;">No weigh-ins logged yet.</div>';
+
         const groups = new Map();
         state.history.forEach(item => {
           const k = item.date + '|' + item.split;
@@ -1812,9 +1918,21 @@
               '<button type="button" class="btn-outline" data-action="export-csv">Export CSV</button>' +
             '</div>' +
           '</div>' +
+          '<div class="card">' +
+            '<div class="chart-header">' +
+              '<h3 class="chart-title">Body Weight Log</h3>' +
+              '<span class="pr-badge" style="background:var(--blue-dim);border-color:var(--blue-border);color:#93c5fd;">' + bwAvgVal + '</span>' +
+            '</div>' +
+            '<div class="bw-form">' +
+              '<input type="date" id="bw-date-input" class="bw-input" value="' + getLocalDateString() + '" />' +
+              '<input type="number" id="bw-kg-input" class="bw-input" step="0.1" inputmode="decimal" placeholder="kg e.g. 73.3" />' +
+              '<button type="button" class="btn-solid" style="padding:8px 6px;" data-action="log-bw">Log</button>' +
+            '</div>' +
+            '<div class="bw-list">' + bwRowsHtml + '</div>' +
+          '</div>' +
           listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.6)</h3>' +
+            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.7)</h3>' +
             '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
             '<div class="alt-btns">' +
               '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
@@ -1839,6 +1957,12 @@
           byEx.get(h.exercise).push(h);
         });
         const lines = ['**Period:** ' + range + ' (' + formatShortDate(filtered[0].date) + ' – ' + formatShortDate(filtered[filtered.length - 1].date) + ') | **Sessions:** ' + sess.size];
+        if (Array.isArray(state.bodyWeight) && state.bodyWeight.length > 0) {
+          const bwSorted = state.bodyWeight.slice().sort((a, b) => a.date.localeCompare(b.date));
+          const recentBw = bwSorted.slice(-7);
+          const avgBw = (recentBw.reduce((a, b) => a + b.weight, 0) / recentBw.length).toFixed(1);
+          lines.push('**Body Weight Avg (recent ' + recentBw.length + '):** ' + avgBw + ' kg');
+        }
         byEx.forEach((arr, name) => {
           const e1 = h => Math.round((h.weight > 0 ? h.weight * (1 + Math.max(...h.reps) / 30) : Math.max(...h.reps)) * 10) / 10;
           const first = e1(arr[0]), last = e1(arr[arr.length - 1]), peak = Math.max(...arr.map(e1));
@@ -1863,12 +1987,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_6.csv';
+        a.download = 'hypertrophy_history_v10_7.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported hypertrophy_history_v10_6.csv');
+        showToast('Exported hypertrophy_history_v10_7.csv');
       }
 
       function render() {
@@ -1938,6 +2062,13 @@
             document.getElementById('confirm-backdrop').classList.add('open');
             return;
           }
+          if (btn.dataset.delBwDate) {
+            const bwd = btn.dataset.delBwDate;
+            state.bodyWeight = (state.bodyWeight || []).filter(e => e.date !== bwd);
+            saveState();
+            showToast('Removed weigh-in (' + formatShortDate(bwd) + ')');
+            return render();
+          }
           if (btn.id === 'confirm-modal-ok') {
             document.getElementById('confirm-backdrop').classList.remove('open');
             if (pendingConfirmCallback) { const cb = pendingConfirmCallback; pendingConfirmCallback = null; cb(); }
@@ -1953,6 +2084,26 @@
               const g = document.getElementById('plate-inv-grid');
               g.innerHTML = ['20', '10', '5', '2.5', '1.25', '0.5'].map(d => '<div class="inv-item"><span>' + d + ' kg</span><input type="number" min="0" step="2" id="inv-p-' + d + '" value="' + (state.gym.plates[d] || 0) + '" /></div>').join('');
               document.getElementById('plates-backdrop').classList.add('open');
+              break;
+            }
+            case 'log-bw': {
+              const dateEl = document.getElementById('bw-date-input');
+              const kgEl = document.getElementById('bw-kg-input');
+              const d = (dateEl && dateEl.value) ? dateEl.value : getLocalDateString();
+              const w = kgEl ? parseFloat(kgEl.value) : NaN;
+              if (!isFinite(w) || w <= 0) { showToast('Enter a valid kg weight'); break; }
+              const rounded = Math.round(w * 10) / 10;
+              if (!Array.isArray(state.bodyWeight)) state.bodyWeight = [];
+              const existingIdx = state.bodyWeight.findIndex(e => e.date === d);
+              if (existingIdx >= 0) {
+                state.bodyWeight[existingIdx] = { date: d, weight: rounded, source: 'Manual' };
+              } else {
+                state.bodyWeight.push({ date: d, weight: rounded, source: 'Manual' });
+              }
+              state.bodyWeight.sort((a, b) => a.date.localeCompare(b.date));
+              saveState();
+              showToast('Logged ' + rounded.toFixed(1) + ' kg (' + formatShortDate(d) + ')');
+              render();
               break;
             }
             case 'save-plates':
@@ -1982,7 +2133,7 @@
               break;
             case 'export-json': {
               const box = document.getElementById('json-io-box');
-              box.value = JSON.stringify({ version: APP_VERSION, gym: state.gym, workouts: state.workouts, history: state.history }, null, 2);
+              box.value = JSON.stringify({ version: APP_VERSION, gym: state.gym, workouts: state.workouts, history: state.history, bodyWeight: state.bodyWeight }, null, 2);
               box.select();
               try { document.execCommand('copy'); showToast('Backup JSON copied!'); } catch (err) {}
               break;
@@ -1992,6 +2143,9 @@
                 const parsed = JSON.parse(document.getElementById('json-io-box').value);
                 if (parsed.history) {
                   state.history = mergeHistory(state.history, remapLegAttachmentHistory(parsed.history));
+                }
+                if (Array.isArray(parsed.bodyWeight)) {
+                  state.bodyWeight = mergeBodyWeight(state.bodyWeight, parsed.bodyWeight);
                 }
                 if (parsed.workouts) state.workouts = remapTemplateExercises(parsed.workouts);
                 if (parsed.gym) state.gym = parsed.gym;
