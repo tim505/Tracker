@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hypertrophy Workout Tracker</title>
-  <meta name="theme-color" content="#0b1117" />
+  <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0b1117;
-      --card: #111827;
-      --card-2: #182330;
-      --border: #243242;
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2640;
+      --border: #263554;
       --text: #f3f4f6;
-      --muted: #9ca3af;
+      --muted: #94a3b8;
       --emerald: #10b981;
       --emerald-dim: rgba(16, 185, 129, 0.14);
       --emerald-border: rgba(16, 185, 129, 0.42);
@@ -42,7 +42,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.4;
-      padding-bottom: 108px;
+      padding-bottom: 112px;
     }
 
     .app-shell {
@@ -138,7 +138,7 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 8px 6px;
+      padding: 9px 6px;
       border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
@@ -148,8 +148,45 @@
     }
 
     .main-tab.active {
-      background: var(--blue);
-      color: #ffffff;
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    /* Mode Toggle Bar (Home Gym | Travel / Band) */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-btn.active-home {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .mode-btn.active-travel {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
     }
 
     /* Split Selector */
@@ -188,6 +225,12 @@
       color: #ffffff;
     }
 
+    .split-btn.active-travel-split {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
     /* Cards */
     .card {
       background: var(--card);
@@ -196,6 +239,17 @@
       padding: 13px;
       margin-bottom: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .travel-notice {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #fde68a;
+      line-height: 1.4;
     }
 
     .ex-header {
@@ -224,6 +278,12 @@
       border: 1px solid var(--emerald-border);
       padding: 2px 7px;
       border-radius: 6px;
+    }
+
+    .ex-tag.travel {
+      color: #fcd34d;
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
     }
 
     .loc-tag {
@@ -275,11 +335,6 @@
       touch-action: manipulation;
     }
 
-    .swap-btn:active {
-      background: #24324a;
-    }
-
-    /* Badges & Pills inside Card */
     .meta-pills {
       display: flex;
       flex-wrap: wrap;
@@ -314,60 +369,7 @@
       line-height: 1.35;
     }
 
-    .stall-banner {
-      background: var(--amber-dim);
-      border: 1px solid var(--amber-border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: #fde68a;
-    }
-
-    .stall-actions {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      background: #1f2937;
-      border: 1px solid var(--amber-border);
-      color: #fcd34d;
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .autoreg-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      display: inline-block;
-    }
-
-    .autoreg-up {
-      background: var(--emerald-dim);
-      border: 1px solid var(--emerald-border);
-      color: #6ee7b7;
-    }
-
-    .autoreg-down {
-      background: var(--amber-dim);
-      border: 1px solid var(--amber-border);
-      color: #fcd34d;
-    }
-
-    /* Set Rows & Direct Numeric Steppers */
+    /* Set Rows & Steppers */
     .set-list {
       display: flex;
       flex-direction: column;
@@ -376,37 +378,19 @@
 
     .set-row {
       display: grid;
-      grid-template-columns: 44px 1fr 1fr 64px;
+      grid-template-columns: 44px 1fr 1fr 66px;
       align-items: center;
       gap: 6px;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 6px 8px;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .set-row.done {
       background: rgba(16, 185, 129, 0.11);
       border-color: var(--emerald-border);
-    }
-
-    .set-row.pulse-up {
-      animation: pulseGreen 1.1s ease;
-    }
-
-    .set-row.pulse-down {
-      animation: pulseAmber 1.1s ease;
-    }
-
-    @keyframes pulseGreen {
-      0% { background-color: rgba(16, 185, 129, 0.45); border-color: #10b981; }
-      100% { background-color: var(--card-2); border-color: var(--border); }
-    }
-
-    @keyframes pulseAmber {
-      0% { background-color: rgba(245, 158, 11, 0.45); border-color: #f59e0b; }
-      100% { background-color: var(--card-2); border-color: var(--border); }
     }
 
     .set-label {
@@ -448,10 +432,6 @@
       border-radius: 6px;
       flex-shrink: 0;
       touch-action: manipulation;
-    }
-
-    .step-btn:active {
-      background: var(--card-2);
     }
 
     .step-input-wrap {
@@ -502,7 +482,6 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
       touch-action: manipulation;
     }
 
@@ -512,7 +491,6 @@
       color: #052e16;
     }
 
-    /* Primary Action Button */
     .finish-btn {
       width: 100%;
       background: var(--emerald);
@@ -528,17 +506,19 @@
       touch-action: manipulation;
     }
 
-    .finish-btn:active {
-      transform: scale(0.99);
+    .finish-btn.travel {
+      background: var(--amber);
+      color: #451a03;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
     }
 
-    /* Docked Bottom Rest Timer */
+    /* Fixed Bottom Rest Timer */
     .rest-dock {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(17, 24, 39, 0.96);
+      background: rgba(19, 28, 49, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       padding: 10px 12px;
@@ -594,19 +574,7 @@
       color: #fca5a5;
     }
 
-    /* Progress Tab & SVG Charts */
-    .demo-toggle-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-
+    /* Charts & Progress */
     .seg-group {
       display: flex;
       background: var(--bg);
@@ -687,6 +655,7 @@
       padding: 6px 10px;
       display: flex;
       justify-content: space-between;
+      gap: 6px;
     }
 
     .muscle-row {
@@ -711,7 +680,6 @@
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
-      position: relative;
     }
 
     .bar-fill {
@@ -721,86 +689,57 @@
       transition: width 0.3s ease;
     }
 
-    /* Modals & Drawers - strictly display:none when closed so taps never block */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .backdrop.open {
-      display: flex;
-    }
-
-    .sheet {
+    /* History & Backup */
+    .hist-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      width: 100%;
-      max-width: 520px;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 16px;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .sheet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .sheet-head h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .close-x {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .alt-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 10px;
     }
 
-    .alt-title {
-      font-size: 13.5px;
+    .hist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .hist-date {
+      font-size: 13px;
       font-weight: 800;
-      color: #ffffff;
-      margin: 0 0 4px;
     }
 
-    .alt-cue {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      margin: 0 0 8px;
-      line-height: 1.4;
-    }
-
-    .alt-hist {
-      font-size: 11px;
-      color: var(--emerald);
+    .dur-badge {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      font-size: 10.5px;
       font-weight: 700;
-      margin-bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .mode-badge {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+
+    .hist-line {
+      font-size: 11.5px;
+      color: #d1d5db;
+      padding: 3px 0;
+      border-top: 1px solid rgba(38, 53, 84, 0.55);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .alt-btns {
@@ -845,7 +784,82 @@
       touch-action: manipulation;
     }
 
-    /* Plate Inventory Grid */
+    .mini-btn {
+      background: #1f2937;
+      border: 1px solid var(--border);
+      color: #fcd34d;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    textarea.json-box {
+      width: 100%;
+      height: 110px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      margin: 8px 0;
+    }
+
+    /* Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .inv-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -876,60 +890,6 @@
       font-weight: 800;
     }
 
-    /* History & Backup */
-    .hist-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .hist-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .hist-date {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .dur-badge {
-      background: var(--emerald-dim);
-      border: 1px solid var(--emerald-border);
-      color: #6ee7b7;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .hist-line {
-      font-size: 11.5px;
-      color: #d1d5db;
-      padding: 3px 0;
-      border-top: 1px solid rgba(36, 50, 66, 0.5);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    textarea.json-box {
-      width: 100%;
-      height: 110px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #a7f3d0;
-      border-radius: 10px;
-      padding: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      margin: 8px 0;
-    }
-
     .toast {
       position: fixed;
       top: 14px;
@@ -952,32 +912,19 @@
     .toast.show {
       opacity: 1;
     }
-
-    .error-banner {
-      background: var(--red-dim);
-      border: 1px solid var(--red);
-      color: #fecaca;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      display: none;
-    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div id="error-banner" class="error-banner"></div>
-
     <!-- Header -->
     <header class="header">
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • Home Gym • v10.5</p>
+          <p>Double Progression • Local Time • v10.6</p>
         </div>
         <div class="header-controls">
-          <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock" title="Session duration">⏱ Ready</button>
+          <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
           <button type="button" class="pill-btn active-emerald" id="readiness-btn" data-action="toggle-readiness">Normal (Push)</button>
           <button type="button" class="pill-btn" data-action="open-plates">🏋️ Plates</button>
         </div>
@@ -990,11 +937,10 @@
       </nav>
     </header>
 
-    <!-- Main Dynamic View -->
     <main id="app-content"></main>
   </div>
 
-  <!-- Docked Rest Timer -->
+  <!-- Fixed Bottom Rest Timer Bar -->
   <div class="rest-dock">
     <div class="rest-inner">
       <div class="rest-display">
@@ -1006,22 +952,8 @@
         <button type="button" class="rest-chip" data-rest="90">90s</button>
         <button type="button" class="rest-chip" data-rest="120">120s</button>
         <button type="button" class="rest-chip" data-rest="180">180s</button>
-        <button type="button" class="rest-chip stop" data-action="stop-rest">✕</button>
+        <button type="button" class="rest-chip stop" data-action="stop-rest">×</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Swap Exercise Drawer -->
-  <div class="backdrop" id="swap-backdrop" data-close-modal="swap-backdrop">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3 id="swap-modal-title">Swap Exercise</h3>
-        <button type="button" class="close-x" data-close-modal="swap-backdrop">✕</button>
-      </div>
-      <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">
-        Biomechanical home-gym alternatives targeting the same muscles. Each tracks its own weight &amp; rep history independently.
-      </p>
-      <div id="swap-options-list"></div>
     </div>
   </div>
 
@@ -1032,15 +964,13 @@
         <h3>Home Gym Bars &amp; Plates</h3>
         <button type="button" class="close-x" data-close-modal="plates-backdrop">✕</button>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">
-        Total plates owned (per-side loading automatically caps at half your total count).
-      </p>
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">Total plates owned (per-side loading automatically caps at half your total count).</p>
       <div class="inv-grid" id="plate-inv-grid"></div>
       <button type="button" class="finish-btn" style="padding:11px;font-size:13px;" data-action="save-plates">Save Gym Inventory</button>
     </div>
   </div>
 
-  <!-- Session Duration Modal -->
+  <!-- Session Clock Modal -->
   <div class="backdrop" id="clock-backdrop" data-close-modal="clock-backdrop">
     <div class="sheet">
       <div class="sheet-head">
@@ -1048,14 +978,14 @@
         <button type="button" class="close-x" data-close-modal="clock-backdrop">✕</button>
       </div>
       <p id="clock-modal-desc" style="font-size:12px;color:#d1d5db;margin:0 0 12px;"></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="alt-btns">
         <button type="button" class="btn-outline" data-action="start-clock">Start / Restart Now</button>
         <button type="button" class="btn-danger" data-action="clear-clock">Clear Timer</button>
       </div>
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (No window.confirm) -->
+  <!-- Confirm Modal -->
   <div class="backdrop" id="confirm-backdrop" data-close-modal="confirm-backdrop">
     <div class="sheet">
       <div class="sheet-head">
@@ -1063,7 +993,7 @@
         <button type="button" class="close-x" data-close-modal="confirm-backdrop">✕</button>
       </div>
       <p id="confirm-modal-msg" style="font-size:12.5px;color:#d1d5db;margin:0 0 14px;"></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="alt-btns">
         <button type="button" class="btn-outline" data-close-modal="confirm-backdrop">Cancel</button>
         <button type="button" class="btn-danger" id="confirm-modal-ok">Confirm</button>
       </div>
@@ -1076,18 +1006,23 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_5';
+      const APP_VERSION = '10.6';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_6';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_5',
         'hypertrophy_tracker_v10_4',
         'hypertrophy_tracker_v10_3',
-        'hypertrophy_tracker_v10_2',
-        'hypertrophy_tracker_v10',
-        'hypertrophy_tracker_v9',
-        'hypertrophy_tracker_v8',
-        'hypertrophy_tracker_v7',
-        'hypertrophy_tracker_v6',
-        'hypertrophy_tracker_v5'
+        'hypertrophy_tracker_data',
+        'workoutTrackerState'
       ];
+
+      // 1. Local-Time Date Helper (Replaces UTC toISOString() everywhere)
+      function getLocalDateString(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
 
       const DEFAULT_GYM = {
         bars: {
@@ -1106,450 +1041,32 @@
         }
       };
 
-      const SWAP_LIBRARY = {
-        'Barbell Flat Bench Press': [
-          {
-            name: 'Flat Dumbbell Bench Press',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Neutral or 30° elbow tuck on your flat bench. Allows deeper pec stretch and eases shoulder stress if barbell bench feels stiff.'
-          },
-          {
-            name: 'Incline Dumbbell Bench Press',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Prop bench to low incline (~30°); press dumbbells up and slightly inward to target upper clavicular chest.'
-          },
-          {
-            name: 'Close-Grip Barbell Bench Press',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Hands shoulder-width apart, elbows tucked close to ribs. Shifts emphasis onto triceps and upper/inner chest.'
-          },
-          {
-            name: 'Push-Ups (Weighted / Deficit)',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Hands elevated on dumbbell handles for extra ROM; place a plate in a backpack or use a 3-second lowering tempo.'
-          }
-        ],
-        'Single-Arm Dumbbell Row on a Flat Bench': [
-          {
-            name: 'Barbell Bent-Over Row',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Hinge torso to ~45°, brace core hard, and pull bar to lower ribs without jerking lower back.'
-          },
-          {
-            name: 'Two-Arm Bent-Over Dumbbell Row',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Hinge hips back with neutral spine, row both dumbbells simultaneously toward hip pockets, pause 1s at top.'
-          }
-        ],
-        'Standing Barbell Overhead Press': [
-          {
-            name: 'Half-Kneeling Single-Arm DB Press',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'One knee on padded floor locks the pelvis so no backrest is needed; squeeze glutes and press straight overhead without rib flare.'
-          },
-          {
-            name: 'Standing Alternating DB Press',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Staggered stance for stability; press one dumbbell at a time while keeping non-working arm braced at shoulder height.'
-          },
-          {
-            name: 'Barbell Push Press',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Quick 2-inch knee dip to drive bar past the sticking point, then control a slow 3-second eccentric lowering.'
-          }
-        ],
-        'Weighted / Bodyweight Chin-Ups': [
-          {
-            name: 'Neutral / Overhand Pull-Ups',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Palms facing each other on upstairs bar—reduces wrist/elbow torque while hammering lats and brachialis.'
-          },
-          {
-            name: 'Inverted Barbell Row (Rack)',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Set barbell in J-hooks at waist height, heels on floor, pull chest to bar—great if upper-back/elbow fatigue is high.'
-          }
-        ],
-        'Neutral / Overhand Pull-Ups': [
-          {
-            name: 'Weighted / Bodyweight Chin-Ups',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Supinated underhand grip recruits biceps and lower lats strongly.'
-          },
-          {
-            name: 'Inverted Barbell Row (Rack)',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Set barbell in J-hooks at waist height, heels on floor, pull chest to bar.'
-          }
-        ],
-        'Standing Bent-Over Dumbbell Rear Delt Raises': [
-          {
-            name: 'Chest-Down Flat Bench Rear Delt Fly',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Lie prone on your flat bench with dumbbells hanging below; sweep arms out wide with soft elbows to eliminate momentum.'
-          },
-          {
-            name: 'Barbell Face Pull / High Row',
-            bar: 'bar5',
-            step: 1.0,
-            cue: 'Use the 5kg light bar with wide grip; hinge slightly and pull bar toward upper chest/collarbone with elbows flared high.'
-          }
-        ],
-        'Dumbbell Lateral Raises': [
-          {
-            name: 'Leaning Single-Arm DB Lateral Raise',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Hold rack upright with free hand and lean away slightly to put the medial delt under constant tension from the bottom.'
-          },
-          {
-            name: 'Standing Bent-Over Dumbbell Rear Delt Raises',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Hinge forward with flat back and sweep dumbbells out to target rear delts.'
-          }
-        ],
-        'Dumbbell Bicep Curls': [
-          {
-            name: 'Strict Barbell Bicep Curls',
-            bar: 'bar10',
-            step: 1.0,
-            cue: 'Stand with glutes/back lightly touching rack upright to prevent body English; supinate wrists cleanly.'
-          },
-          {
-            name: 'Hammer Curls (DB)',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Neutral palms-in grip throughout—targets brachialis and forearms while sparing wrist tendons.'
-          }
-        ],
-        'Hammer Curls (DB)': [
-          {
-            name: 'Dumbbell Bicep Curls',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Full supination at the top of each rep for peak bicep contraction.'
-          },
-          {
-            name: 'Strict Barbell Bicep Curls',
-            bar: 'bar10',
-            step: 1.0,
-            cue: 'Overload mid-range elbow flexion with the 10kg barbell.'
-          }
-        ],
-        'Lying DB Skullcrushers (Flat Bench)': [
-          {
-            name: 'Overhead Single-DB Tricep Extension',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Seated on flat bench holding one dumbbell with both hands overhead; lower behind head for maximal long-head stretch.'
-          },
-          {
-            name: 'Light Barbell Skullcrushers (5kg Bar)',
-            bar: 'bar5',
-            step: 1.0,
-            cue: 'Use the 5kg light barbell on flat bench; lower bar just behind crown of head and extend smoothly.'
-          }
-        ],
-        'Close-Grip Barbell Bench Press': [
-          {
-            name: 'Lying DB Skullcrushers (Flat Bench)',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Direct triceps isolation on flat bench without extra chest fatigue.'
-          },
-          {
-            name: 'Overhead Single-DB Tricep Extension',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Deep long-head triceps stretch seated on flat bench.'
-          }
-        ],
-        'Barbell Back Squat': [
-          {
-            name: 'Barbell Front Squat / Goblet Squat',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Bar resting across front delts with cross-arm or clean grip; keeps torso upright and shifts load onto quads with less lumbar shear.'
-          },
-          {
-            name: 'Heel-Elevated Dumbbell Goblet Squat',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Place 1.25kg plates under heels, hold heavy dumbbell at chest, and sink deep—zero axial spine compression if back is tight.'
-          },
-          {
-            name: 'Bulgarian Split Squat (DB)',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Rear laces on flat bench, torso slightly forward; unilateral quad/glute overload with half the spinal load.'
-          }
-        ],
-        'Conventional Barbell Deadlift': [
-          {
-            name: 'Barbell Romanian Deadlift (RDL)',
-            bar: 'bar10',
-            step: 2.5,
-            minReps: 8,
-            maxReps: 12,
-            starterWeight: 75,
-            cue: 'Continuous tension hinge without resetting on floor—great lower-fatigue alternative when lower back feels tight.'
-          },
-          {
-            name: 'Dumbbell Romanian Deadlift',
-            bar: 'db1',
-            step: 2.0,
-            minReps: 8,
-            maxReps: 12,
-            cue: 'Hold dumbbells at thighs, hinge hips back smoothly to mid-shin stretch, and squeeze glutes through lockout.'
-          },
-          {
-            name: 'Barbell Sumo Deadlift',
-            bar: 'bar10',
-            step: 2.5,
-            minReps: 5,
-            maxReps: 8,
-            cue: 'Wide stance, toes out, grip inside knees—more upright torso reduces lower-back strain.'
-          }
-        ],
-        'Barbell Romanian Deadlift (RDL)': [
-          {
-            name: 'Conventional Barbell Deadlift',
-            bar: 'bar10',
-            step: 2.5,
-            minReps: 5,
-            maxReps: 8,
-            starterWeight: 92.5,
-            cue: 'Pull from floor with wedged hips, tight lats, and mid-foot bar path.'
-          },
-          {
-            name: 'Dumbbell Romanian Deadlift',
-            bar: 'db1',
-            step: 2.0,
-            minReps: 8,
-            maxReps: 12,
-            cue: 'Hold dumbbells at thighs, push hips straight back until hamstrings reach full stretch just below knees, drive hips through.'
-          },
-          {
-            name: 'Single-Leg Dumbbell RDL',
-            bar: 'db1',
-            step: 1.0,
-            minReps: 8,
-            maxReps: 12,
-            cue: 'Hold dumbbell in opposite hand to working leg, lightly tap rear toe for balance—doubles hamstring stimulus with lighter load.'
-          }
-        ],
-        'Bench Leg Curl Attachment': [
-          {
-            name: 'Dumbbell Lying Leg Curl (Flat Bench)',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Clamp a dumbbell between arches of feet while lying prone on flat bench; curl heels toward glutes with a 2s lowering.'
-          },
-          {
-            name: 'Single-Leg Dumbbell RDL',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Unilateral hamstring stretch and stability work.'
-          }
-        ],
-        'Bench Leg Extension / Leg Curl': [
-          {
-            name: 'Bench Leg Curl Attachment',
-            bar: 'none',
-            step: 2.5,
-            cue: 'Focus strictly on hamstring flexion on the bench attachment.'
-          },
-          {
-            name: 'Heel-Elevated Dumbbell Goblet Squat',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Quad-dominant knee flexion finisher.'
-          }
-        ],
-        'Bulgarian Split Squat (DB)': [
-          {
-            name: 'Dumbbell Reverse Lunges',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Step backward smoothly until back knee kisses floor; easier to balance than split squats when fatigued.'
-          },
-          {
-            name: 'Barbell Split Squat (In-Place)',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Both feet on floor in staggered stance inside rack; removes rear-foot bench balance variable.'
-          }
-        ],
-        'Dumbbell Reverse Lunges': [
-          {
-            name: 'Bulgarian Split Squat (DB)',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Elevate rear foot on flat bench for deeper front-leg hip and knee flexion.'
-          }
-        ],
-        'Standing Single-Leg Calf Raise': [
-          {
-            name: 'Standing Calf Raises (Barbell/DB)',
-            bar: 'bar10',
-            step: 2.0,
-            cue: 'Bilateral calf raise standing on a weight plate edge—pause 2 seconds in full stretch at the bottom.'
-          }
-        ],
-        'Standing Calf Raises (Barbell/DB)': [
-          {
-            name: 'Standing Single-Leg Calf Raise',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Hold one dumbbell and brace free hand on rack upright for strict single-leg range of motion.'
-          }
-        ],
-        'Lying Bench Leg Raises': [
-          {
-            name: 'Weighted Russian Twists / DB Side Bends',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Rotational and anti-lateral flexion core work using a single dumbbell.'
-          }
-        ],
-        'Weighted Russian Twists / DB Side Bends': [
-          {
-            name: 'Lying Bench Leg Raises',
-            bar: 'none',
-            step: 0,
-            cue: 'Grip bench edge behind head, curl pelvis upward at top of each rep.'
-          }
-        ],
-        'Flat Dumbbell Bench Press': [
-          {
-            name: 'Barbell Flat Bench Press',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Standard rack bench press with 1s pause on chest for pure horizontal pressing overload.'
-          },
-          {
-            name: 'Incline Dumbbell Bench Press',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Low incline angle (~30°) to emphasize upper chest fibers.'
-          },
-          {
-            name: 'Push-Ups (Weighted / Deficit)',
-            bar: 'none',
-            step: 1.25,
-            cue: 'Hands on dumbbell handles for deep pec stretch and controlled tempo.'
-          }
-        ],
-        'Barbell Bent-Over Row': [
-          {
-            name: 'Single-Arm Dumbbell Row on a Flat Bench',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Brace free hand on flat bench to completely unload lower back while driving elbow toward hip.'
-          },
-          {
-            name: 'Pendlay Row (From Floor)',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Torso parallel to floor, reset bar dead on floor between each explosive rep.'
-          }
-        ],
-        'Half-Kneeling Single-Arm DB Press': [
-          {
-            name: 'Standing Barbell Overhead Press',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'Bilateral barbell vertical press from rack stands.'
-          },
-          {
-            name: 'Standing Alternating DB Press',
-            bar: 'db1',
-            step: 1.0,
-            cue: 'Standing overhead dumbbell press with braced core.'
-          }
-        ],
-        'Barbell Front Squat / Goblet Squat': [
-          {
-            name: 'Barbell Back Squat',
-            bar: 'bar10',
-            step: 2.5,
-            cue: 'High-bar rack position for maximal bilateral lower-body loading.'
-          },
-          {
-            name: 'Heel-Elevated Dumbbell Goblet Squat',
-            bar: 'db1',
-            step: 2.0,
-            cue: 'Plates under heels, dumbbell held close to sternum for deep quad-focused knee flexion.'
-          }
-        ]
-      };
-
-      // Weighted Fractional Muscle Volume Map
       const MUSCLE_WEIGHTS = {
         'Barbell Flat Bench Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
         'Flat Dumbbell Bench Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
-        'Incline Dumbbell Bench Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
-        'Push-Ups (Weighted / Deficit)': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
         'Close-Grip Barbell Bench Press': { 'Chest': 0.5, 'Arms': 0.5 },
-
         'Standing Barbell Overhead Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
         'Half-Kneeling Single-Arm DB Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
-        'Standing Alternating DB Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
-        'Barbell Push Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
         'Dumbbell Lateral Raises': { 'Shoulders': 1.0 },
-        'Leaning Single-Arm DB Lateral Raise': { 'Shoulders': 1.0 },
         'Standing Bent-Over Dumbbell Rear Delt Raises': { 'Shoulders': 1.0 },
-        'Chest-Down Flat Bench Rear Delt Fly': { 'Shoulders': 1.0 },
-        'Barbell Face Pull / High Row': { 'Shoulders': 1.0, 'Back': 0.5 },
-
         'Weighted / Bodyweight Chin-Ups': { 'Back': 1.0, 'Arms': 0.5 },
         'Neutral / Overhand Pull-Ups': { 'Back': 1.0, 'Arms': 0.5 },
         'Single-Arm Dumbbell Row on a Flat Bench': { 'Back': 1.0, 'Arms': 0.5 },
         'Barbell Bent-Over Row': { 'Back': 1.0, 'Arms': 0.5 },
-        'Two-Arm Bent-Over Dumbbell Row': { 'Back': 1.0, 'Arms': 0.5 },
-        'Inverted Barbell Row (Rack)': { 'Back': 1.0, 'Arms': 0.5 },
-        'Pendlay Row (From Floor)': { 'Back': 1.0, 'Arms': 0.5 },
-
         'Dumbbell Bicep Curls': { 'Arms': 1.0 },
-        'Strict Barbell Bicep Curls': { 'Arms': 1.0 },
         'Hammer Curls (DB)': { 'Arms': 1.0 },
         'Lying DB Skullcrushers (Flat Bench)': { 'Arms': 1.0 },
-        'Overhead Single-DB Tricep Extension': { 'Arms': 1.0 },
-        'Light Barbell Skullcrushers (5kg Bar)': { 'Arms': 1.0 },
-
         'Barbell Back Squat': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
         'Bulgarian Split Squat (DB)': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
         'Barbell Front Squat / Goblet Squat': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
-        'Heel-Elevated Dumbbell Goblet Squat': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
         'Dumbbell Reverse Lunges': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
-        'Barbell Split Squat (In-Place)': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
-
+        'Seated Leg Extension': { 'Quads': 1.0 },
+        'Lying Leg Curl': { 'Hamstrings & Glutes': 1.0 },
         'Barbell Romanian Deadlift (RDL)': { 'Hamstrings & Glutes': 1.0 },
-        'Dumbbell Romanian Deadlift': { 'Hamstrings & Glutes': 1.0 },
-        'Single-Leg Dumbbell RDL': { 'Hamstrings & Glutes': 1.0 },
-        'Conventional Barbell Deadlift': { 'Hamstrings & Glutes': 1.0, 'Back': 0.5 },
-        'Barbell Sumo Deadlift': { 'Hamstrings & Glutes': 1.0, 'Quads': 0.5 },
-        'Bench Leg Curl Attachment': { 'Hamstrings & Glutes': 1.0 },
-        'Dumbbell Lying Leg Curl (Flat Bench)': { 'Hamstrings & Glutes': 1.0 },
-        'Bench Leg Extension / Leg Curl': { 'Hamstrings & Glutes': 1.0, 'Quads': 0.5 }
+        'Conventional Barbell Deadlift': { 'Hamstrings & Glutes': 1.0, 'Back': 0.5 }
       };
 
-      // Exact 4-Split Routine (26 Exercises Total)
+      // Home Gym 4-Day Split (v10.6 with permanent la4 & lb4 renames)
       const DEFAULT_WORKOUTS = {
         'Upper A (Mon)': [
           { id: 'ua1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Weighted / Bodyweight Chin-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
@@ -1564,7 +1081,7 @@
           { id: 'la1', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Back Squat', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 180, bar: 'bar10', starterWeight: 65, primaryCompound: true },
           { id: 'la2', block: 'Superset A2', loc: 'Downstairs', name: 'Lying Bench Leg Raises', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
           { id: 'la3', block: 'Superset B1', loc: 'Downstairs', name: 'Conventional Barbell Deadlift', sets: 3, minReps: 5, maxReps: 8, step: 2.5, rest: 15, roundRest: 180, bar: 'bar10', starterWeight: 92.5, primaryCompound: true },
-          { id: 'la4', block: 'Superset B2', loc: 'Downstairs', name: 'Bench Leg Curl Attachment', sets: 3, minReps: 10, maxReps: 15, step: 2.5, rest: 150, roundRest: 150, bar: 'none', starterWeight: 15, primaryCompound: false },
+          { id: 'la4', block: 'Superset B2', loc: 'Downstairs', name: 'Seated Leg Extension', sets: 3, minReps: 10, maxReps: 15, step: 2.5, rest: 150, roundRest: 150, bar: 'none', starterWeight: 20, primaryCompound: false },
           { id: 'la5', block: 'Superset C1', loc: 'Downstairs', name: 'Bulgarian Split Squat (DB)', sets: 2, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 16, primaryCompound: false },
           { id: 'la6', block: 'Superset C2', loc: 'Downstairs', name: 'Standing Single-Leg Calf Raise', sets: 3, minReps: 12, maxReps: 16, step: 2, rest: 90, roundRest: 90, bar: 'db1', starterWeight: 41, primaryCompound: false }
         ],
@@ -1578,75 +1095,133 @@
           { id: 'ub7', block: 'Superset C2', loc: 'Downstairs', name: 'Close-Grip Barbell Bench Press', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 90, roundRest: 90, bar: 'bar5', starterWeight: 45, primaryCompound: false }
         ],
         'Lower B (Alt)': [
-          { id: 'lb1', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Front Squat / Goblet Squat', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 15, roundRest: 150, bar: 'bar10', starterWeight: 40, primaryCompound: true },
+          { id: 'lb1', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Front Squat / Goblet Squat', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 15, roundRest: 150, bar: 'bar10', starterWeight: 45, primaryCompound: true },
           { id: 'lb2', block: 'Superset A2', loc: 'Downstairs', name: 'Weighted Russian Twists / DB Side Bends', sets: 3, minReps: 10, maxReps: 15, step: 2, rest: 180, roundRest: 180, bar: 'db1', starterWeight: 10, primaryCompound: false },
           { id: 'lb3', block: 'Superset B1', loc: 'Downstairs', name: 'Barbell Romanian Deadlift (RDL)', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 15, roundRest: 150, bar: 'bar10', starterWeight: 75, primaryCompound: true },
-          { id: 'lb4', block: 'Superset B2', loc: 'Downstairs', name: 'Bench Leg Extension / Leg Curl', sets: 3, minReps: 10, maxReps: 15, step: 2.5, rest: 150, roundRest: 150, bar: 'none', starterWeight: 15, primaryCompound: false },
+          { id: 'lb4', block: 'Superset B2', loc: 'Downstairs', name: 'Lying Leg Curl', sets: 3, minReps: 10, maxReps: 15, step: 2.5, rest: 150, roundRest: 150, bar: 'none', starterWeight: 15, primaryCompound: false },
           { id: 'lb5', block: 'Superset C1', loc: 'Downstairs', name: 'Dumbbell Reverse Lunges', sets: 3, minReps: 10, maxReps: 14, step: 2, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 14, primaryCompound: false },
           { id: 'lb6', block: 'Superset C2', loc: 'Downstairs', name: 'Standing Calf Raises (Barbell/DB)', sets: 3, minReps: 12, maxReps: 16, step: 2, rest: 90, roundRest: 90, bar: 'bar10', starterWeight: 30, primaryCompound: false }
         ]
       };
 
-      // Complete 34-Entry Real History (3 Nov Deadlift baseline + 30 Nov through 11 Dec sessions)
+      // Travel / Bodyweight + Strength Band 4-Day Backup Program
+      const TRAVEL_WORKOUTS = {
+        'Travel Upper A': [
+          { id: 'tua1', block: 'Superset A1', loc: 'Band / BW', name: 'Banded Push-Ups', sets: 3, minReps: 8, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tua2', block: 'Superset A2', loc: 'Band', name: 'Seated Banded Row', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 90, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tua3', block: 'Superset B1', loc: 'Band', name: 'Single-Arm Banded Overhead Press', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tua4', block: 'Superset B2', loc: 'Band', name: 'Band Pull-Aparts', sets: 3, minReps: 15, maxReps: 20, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tua5', block: 'Superset C1', loc: 'Band', name: 'Banded Bicep Curls', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 15, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tua6', block: 'Superset C2', loc: 'Band', name: 'Banded Overhead Tricep Extensions', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false }
+        ],
+        'Travel Lower A': [
+          { id: 'tla1', block: 'Superset A1', loc: 'Band', name: 'Banded Tempo Squat', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tla2', block: 'Superset A2', loc: 'Floor / BW', name: 'Lying Leg Raises', sets: 3, minReps: 12, maxReps: 20, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tla3', block: 'Superset B1', loc: 'Band', name: 'Banded Good Mornings / RDL', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tla4', block: 'Superset B2', loc: 'Band / BW', name: 'Banded Hamstring Curl / Single-Leg Glute Bridge', sets: 3, minReps: 12, maxReps: 16, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tla5', block: 'Superset C1', loc: 'Bodyweight', name: 'Bodyweight Bulgarian Split Squat', sets: 3, minReps: 10, maxReps: 14, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tla6', block: 'Superset C2', loc: 'Step / BW', name: 'Single-Leg Standing Calf Raise', sets: 3, minReps: 15, maxReps: 25, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false }
+        ],
+        'Travel Upper B': [
+          { id: 'tub1', block: 'Superset A1', loc: 'Bodyweight', name: 'Slow-Tempo Deficit / Decline Push-Ups', sets: 3, minReps: 10, maxReps: 18, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tub2', block: 'Superset A2', loc: 'Band', name: 'Bent-Over Banded Row', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 90, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tub3', block: 'Superset B1', loc: 'Band', name: 'Half-Kneeling Single-Arm Band Press', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tub4', block: 'Superset B2', loc: 'Band', name: 'Banded Lateral Raises', sets: 3, minReps: 12, maxReps: 20, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tub5', block: 'Superset C1', loc: 'Band', name: 'Banded Hammer Curls', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 15, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tub6', block: 'Superset C2', loc: 'Bodyweight', name: 'Diamond / Close-Grip Push-Ups', sets: 3, minReps: 10, maxReps: 18, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false }
+        ],
+        'Travel Lower B': [
+          { id: 'tlb1', block: 'Superset A1', loc: 'Bodyweight', name: 'Slow-Tempo Split Squat / Reverse Lunge', sets: 3, minReps: 12, maxReps: 16, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tlb2', block: 'Superset A2', loc: 'Band', name: 'Banded Pallof Press', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tlb3', block: 'Superset B1', loc: 'Band', name: 'Single-Leg Banded RDL', sets: 3, minReps: 10, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tlb4', block: 'Superset B2', loc: 'Band / Wall', name: 'Banded Terminal Knee Extension / Wall Sit', sets: 3, minReps: 15, maxReps: 20, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tlb5', block: 'Superset C1', loc: 'Bodyweight', name: 'Bodyweight Glute Bridge', sets: 3, minReps: 12, maxReps: 18, step: 0, rest: 15, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false },
+          { id: 'tlb6', block: 'Superset C2', loc: 'Step / BW', name: 'Standing Double-Leg Calf Raises', sets: 3, minReps: 15, maxReps: 25, step: 0, rest: 60, roundRest: 60, bar: 'none', starterWeight: 0, primaryCompound: false }
+        ]
+      };
+
+      // Pre-seeded history through Dec 23–24 with remapped leg attachment names
       const PREBAKED_HISTORY = [
-        { id: 'seed-dl-nov03', date: '2026-11-03', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [5, 5, 7] },
-        { id: 'seed-1', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 0, reps: [10, 10, 10] },
-        { id: 'seed-2', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [6, 6, 5] },
-        { id: 'seed-3', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [8, 8, 7] },
-        { id: 'seed-4', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [7, 7, 4] },
-        { id: 'seed-5', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 6, reps: [13, 13, 13] },
-        { id: 'seed-6', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [10, 10, 10] },
-        { id: 'seed-7', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [10, 10, 10] },
+        { id: 'seed-dl-nov03', date: '2026-11-03', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [5, 5, 7], mode: 'home' },
+        { id: 'seed-1', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 0, reps: [10, 10, 10], mode: 'home' },
+        { id: 'seed-2', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [6, 6, 5], mode: 'home' },
+        { id: 'seed-3', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [8, 8, 7], mode: 'home' },
+        { id: 'seed-4', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [7, 7, 4], mode: 'home' },
+        { id: 'seed-5', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 6, reps: [13, 13, 13], mode: 'home' },
+        { id: 'seed-6', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [10, 10, 10], mode: 'home' },
+        { id: 'seed-7', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [10, 10, 10], mode: 'home' },
 
-        { id: 'log-1796187531358-usd7', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [6, 6, 6] },
-        { id: 'log-1796187531359-dz2y', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [10, 10, 30] },
-        { id: 'log-1796187531359-yt4n', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Barbell Romanian Deadlift (RDL)', weight: 72.5, reps: [8, 8, 12] },
-        { id: 'log-1796187531359-1mkp', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Bench Leg Curl Attachment', weight: 15, reps: [10, 15, 16] },
-        { id: 'log-1796187531359-ewh1', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [8, 8, 8] },
-        { id: 'log-1796187531359-6o2y', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [11, 11, 11] },
+        { id: 'log-1796187531358-usd7', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [6, 6, 6], mode: 'home' },
+        { id: 'log-1796187531359-dz2y', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [10, 10, 30], mode: 'home' },
+        { id: 'log-1796187531359-yt4n', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Barbell Romanian Deadlift (RDL)', weight: 72.5, reps: [8, 8, 12], mode: 'home' },
+        { id: 'log-1796187531359-1mkp', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Seated Leg Extension', weight: 15, reps: [10, 15, 16], mode: 'home' },
+        { id: 'log-1796187531359-ewh1', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [8, 8, 8], mode: 'home' },
+        { id: 'log-1796187531359-6o2y', date: '2026-12-02', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [11, 11, 11], mode: 'home' },
 
-        { id: 'log-1796622297820-ewlb', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [6, 6, 6] },
-        { id: 'log-1796622297820-sdhm', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [7, 7, 6] },
-        { id: 'log-1796622297820-t63h', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [9, 9, 8] },
-        { id: 'log-1796622297821-lyep', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 5, 5] },
-        { id: 'log-1796622297821-k4qq', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 6, reps: [14, 14, 14] },
-        { id: 'log-1796622297821-oz2d', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [11, 11, 11] },
-        { id: 'log-1796622297821-ufz4', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 8] },
+        { id: 'log-1796622297820-ewlb', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [6, 6, 6], mode: 'home' },
+        { id: 'log-1796622297820-sdhm', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [7, 7, 6], mode: 'home' },
+        { id: 'log-1796622297820-t63h', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [9, 9, 8], mode: 'home' },
+        { id: 'log-1796622297821-lyep', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 5, 5], mode: 'home' },
+        { id: 'log-1796622297821-k4qq', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 6, reps: [14, 14, 14], mode: 'home' },
+        { id: 'log-1796622297821-oz2d', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [11, 11, 11], mode: 'home' },
+        { id: 'log-1796622297821-ufz4', date: '2026-12-07', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 8], mode: 'home' },
 
-        { id: 'log-1796870926647-0', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [7, 7, 7], startTime: '13:09', endTime: '13:48', durationMins: 39 },
-        { id: 'log-1796870926647-1', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [15, 15, 15], startTime: '13:09', endTime: '13:48', durationMins: 39 },
-        { id: 'log-1796870926647-2', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Barbell Romanian Deadlift (RDL)', weight: 72.5, reps: [12, 12, 12], startTime: '13:09', endTime: '13:48', durationMins: 39 },
-        { id: 'log-1796870926647-3', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Bench Leg Curl Attachment', weight: 15, reps: [15, 15, 15], startTime: '13:09', endTime: '13:48', durationMins: 39 },
-        { id: 'log-1796870926647-4', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [9, 9, 9], startTime: '13:09', endTime: '13:48', durationMins: 39 },
-        { id: 'log-1796870926647-5', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [12, 12, 12], startTime: '13:09', endTime: '13:48', durationMins: 39 },
+        { id: 'log-1796870926647-0', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [7, 7, 7], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
+        { id: 'log-1796870926647-1', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [15, 15, 15], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
+        { id: 'log-1796870926647-2', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Barbell Romanian Deadlift (RDL)', weight: 72.5, reps: [12, 12, 12], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
+        { id: 'log-1796870926647-3', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Seated Leg Extension', weight: 15, reps: [15, 15, 15], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
+        { id: 'log-1796870926647-4', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [9, 9, 9], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
+        { id: 'log-1796870926647-5', date: '2026-12-10', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [12, 12, 12], startTime: '13:09', endTime: '13:48', durationMins: 39, mode: 'home' },
 
-        { id: 'log-1796966583776-0', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Neutral / Overhand Pull-Ups', weight: 0, reps: [8, 8, 9], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-1', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Flat Dumbbell Bench Press', weight: 22, reps: [8, 8, 12], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-2', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Barbell Bent-Over Row', weight: 45, reps: [8, 8, 10], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-3', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Half-Kneeling Single-Arm DB Press', weight: 16, reps: [8, 6, 5], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-4', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Dumbbell Lateral Raises', weight: 7, reps: [12, 12, 8], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-5', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Hammer Curls (DB)', weight: 13.5, reps: [10, 11, 16], startTime: '15:38', endTime: '16:23', durationMins: 45 },
-        { id: 'log-1796966583776-6', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Close-Grip Barbell Bench Press', weight: 45, reps: [8, 8, 8], startTime: '15:38', endTime: '16:23', durationMins: 45 },
+        { id: 'log-1796966583776-0', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Neutral / Overhand Pull-Ups', weight: 0, reps: [8, 8, 9], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-1', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Flat Dumbbell Bench Press', weight: 22, reps: [8, 8, 12], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-2', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Barbell Bent-Over Row', weight: 45, reps: [8, 8, 10], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-3', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Half-Kneeling Single-Arm DB Press', weight: 16, reps: [8, 6, 5], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-4', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Dumbbell Lateral Raises', weight: 7, reps: [12, 12, 8], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-5', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Hammer Curls (DB)', weight: 13.5, reps: [10, 11, 16], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
+        { id: 'log-1796966583776-6', date: '2026-12-11', split: 'Upper B (Alt)', exercise: 'Close-Grip Barbell Bench Press', weight: 45, reps: [8, 8, 8], startTime: '15:38', endTime: '16:23', durationMins: 45, mode: 'home' },
 
-        { id: 'log-1797222152259-0', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [9, 9, 7], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-1', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [7, 6, 4], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-2', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [9, 9, 9], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-3', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 8, 7], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-4', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 7, reps: [10, 10, 16], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-5', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [12, 12, 12], startTime: '14:35', endTime: '15:22', durationMins: 47 },
-        { id: 'log-1797222152259-6', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 9], startTime: '14:35', endTime: '15:22', durationMins: 47 },
+        { id: 'log-1797222152259-0', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [9, 9, 7], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-1', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [7, 6, 4], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-2', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [9, 9, 9], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-3', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 8, 7], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-4', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 7, reps: [10, 10, 16], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-5', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [12, 12, 12], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
+        { id: 'log-1797222152259-6', date: '2026-12-14', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 9], startTime: '14:35', endTime: '15:22', durationMins: 47, mode: 'home' },
 
-        { id: 'log-1797571483892-0', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [8, 8, 8], startTime: '15:46', endTime: '16:24', durationMins: 38 },
-        { id: 'log-1797571483892-1', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [15, 15, 15], startTime: '15:46', endTime: '16:24', durationMins: 38 },
-        { id: 'log-1797571483892-2', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [4, 3, 3], startTime: '15:46', endTime: '16:24', durationMins: 38 },
-        { id: 'log-1797571483892-3', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bench Leg Curl Attachment', weight: 17.5, reps: [10, 10, 17], startTime: '15:46', endTime: '16:24', durationMins: 38 },
-        { id: 'log-1797571483892-4', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [10, 10], startTime: '15:46', endTime: '16:24', durationMins: 38 },
-        { id: 'log-1797571483892-5', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [13, 13, 13], startTime: '15:46', endTime: '16:24', durationMins: 38 }
+        { id: 'log-1797571483892-0', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [8, 8, 8], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+        { id: 'log-1797571483892-1', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Lying Bench Leg Raises', weight: 0, reps: [15, 15, 15], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+        { id: 'log-1797571483892-2', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [4, 3, 3], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+        { id: 'log-1797571483892-3', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Seated Leg Extension', weight: 17.5, reps: [10, 10, 17], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+        { id: 'log-1797571483892-4', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [10, 10], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+        { id: 'log-1797571483892-5', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [13, 13, 13], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
+
+        { id: 'seed-dec21-ua2', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [6, 4, 3], durationMins: 63, mode: 'home' },
+        { id: 'seed-dec21-ua3', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [10, 10, 10], durationMins: 63, mode: 'home' },
+        { id: 'seed-dec21-ua4', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 8, 8], durationMins: 63, mode: 'home' },
+        { id: 'seed-dec21-ua6', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [13, 13, 13], durationMins: 63, mode: 'home' },
+        { id: 'seed-dec21-ua7', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 9], durationMins: 63, mode: 'home' },
+
+        { id: 'seed-dec22-la1', date: '2026-12-22', split: 'Lower A (Fri)', exercise: 'Barbell Back Squat', weight: 65, reps: [9, 9, 9], durationMins: 38, mode: 'home' },
+        { id: 'seed-dec22-la3', date: '2026-12-22', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [6, 6, 7], durationMins: 38, mode: 'home' },
+        { id: 'seed-dec22-la4', date: '2026-12-22', split: 'Lower A (Fri)', exercise: 'Seated Leg Extension', weight: 20, reps: [12, 12, 20], durationMins: 38, mode: 'home' },
+
+        { id: 'seed-dec23-ub2', date: '2026-12-23', split: 'Upper B (Alt)', exercise: 'Flat Dumbbell Bench Press', weight: 22, reps: [10, 10, 12], durationMins: 46, mode: 'home' },
+        { id: 'seed-dec23-ub4', date: '2026-12-23', split: 'Upper B (Alt)', exercise: 'Half-Kneeling Single-Arm DB Press', weight: 16, reps: [8, 6, 6], durationMins: 46, mode: 'home' },
+        { id: 'seed-dec23-ub5', date: '2026-12-23', split: 'Upper B (Alt)', exercise: 'Dumbbell Lateral Raises', weight: 7, reps: [12, 12, 9], durationMins: 46, mode: 'home' },
+        { id: 'seed-dec23-ub6', date: '2026-12-23', split: 'Upper B (Alt)', exercise: 'Hammer Curls (DB)', weight: 14.5, reps: [10, 10, 17], durationMins: 46, mode: 'home' },
+
+        { id: 'seed-dec24-lb1', date: '2026-12-24', split: 'Lower B (Alt)', exercise: 'Barbell Front Squat / Goblet Squat', weight: 45, reps: [8, 8, 8], durationMins: 38, mode: 'home' },
+        { id: 'seed-dec24-lb3', date: '2026-12-24', split: 'Lower B (Alt)', exercise: 'Barbell Romanian Deadlift (RDL)', weight: 75, reps: [8, 8, 10], durationMins: 38, mode: 'home' },
+        { id: 'seed-dec24-lb4', date: '2026-12-24', split: 'Lower B (Alt)', exercise: 'Lying Leg Curl', weight: 15, reps: [12, 15, 16], durationMins: 38, mode: 'home' }
       ];
 
       let state = {
+        version: APP_VERSION,
         activeTab: 'workout',
+        workoutMode: 'home', // 'home' | 'travel'
         activeSplit: 'Upper A (Mon)',
+        activeTravelSplit: 'Travel Upper A',
         readiness: 'normal',
         gym: JSON.parse(JSON.stringify(DEFAULT_GYM)),
         workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
@@ -1661,237 +1236,102 @@
       let restInterval = null;
       let restSecondsLeft = 0;
       let clockInterval = null;
-      let currentSwapExId = null;
       let pendingConfirmCallback = null;
 
-      // ---------- Schema Normalizers & Auto-Repair ----------
-      function normalizeSplitName(rawSplit) {
-        if (!rawSplit) return 'Upper A (Mon)';
-        const s = String(rawSplit).trim();
-        if (s.startsWith('Upper A')) return 'Upper A (Mon)';
-        if (s.startsWith('Lower A')) return 'Lower A (Fri)';
-        if (s.startsWith('Upper B')) return 'Upper B (Alt)';
-        if (s.startsWith('Lower B')) return 'Lower B (Alt)';
-        return s;
-      }
-
-      function normalizeGym(rawGym) {
-        const merged = JSON.parse(JSON.stringify(DEFAULT_GYM));
-        if (!rawGym || typeof rawGym !== 'object') return merged;
-
-        if (typeof rawGym.bar10 === 'number') merged.bars.bar10.weight = rawGym.bar10;
-        if (typeof rawGym.bar5 === 'number') merged.bars.bar5.weight = rawGym.bar5;
-        if (typeof rawGym.db1 === 'number') merged.bars.db1.weight = rawGym.db1;
-        if (rawGym.bars && typeof rawGym.bars === 'object') {
-          merged.bars = Object.assign({}, merged.bars, rawGym.bars);
-        }
-        if (rawGym.plates && typeof rawGym.plates === 'object') {
-          merged.plates = Object.assign({}, merged.plates, rawGym.plates);
-        }
-        return merged;
-      }
-
-      function normalizeWorkouts(rawRoutineOrWorkouts) {
-        if (Array.isArray(rawRoutineOrWorkouts) && rawRoutineOrWorkouts.length > 0) {
-          const grouped = {
-            'Upper A (Mon)': [],
-            'Lower A (Fri)': [],
-            'Upper B (Alt)': [],
-            'Lower B (Alt)': []
-          };
-          rawRoutineOrWorkouts.forEach((item, idx) => {
-            if (!item || !item.name) return;
-            const splitKey = normalizeSplitName(item.split);
-            if (!grouped[splitKey]) grouped[splitKey] = [];
-            const isCompound = /Superset [AB]1/i.test(item.block || '') &&
-              /bench|squat|press|deadlift|row|rdl/i.test(item.name);
-            grouped[splitKey].push({
-              id: item.id || ('ex-' + idx),
-              block: item.block || 'Block 1',
-              loc: item.loc || 'Downstairs',
-              name: item.name,
-              sets: Number(item.sets) || 3,
-              minReps: Number(item.minReps) || 6,
-              maxReps: Number(item.maxReps) || 10,
-              step: typeof item.step === 'number' ? item.step : 2.5,
-              rest: Number(item.rest) || 120,
-              roundRest: Number(item.roundRest) || 150,
-              bar: item.bar === 'bw' ? 'none' : (item.bar || 'bar10'),
-              starterWeight: typeof item.starterWeight === 'number'
-                ? item.starterWeight
-                : (typeof item.defaultWeight === 'number' ? item.defaultWeight : 0),
-              primaryCompound: typeof item.primaryCompound === 'boolean' ? item.primaryCompound : isCompound
-            });
-          });
-          Object.keys(DEFAULT_WORKOUTS).forEach(k => {
-            if (!grouped[k] || grouped[k].length === 0) {
-              grouped[k] = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS[k]));
-            }
-          });
-          return grouped;
-        }
-
-        if (rawRoutineOrWorkouts && typeof rawRoutineOrWorkouts === 'object' && !Array.isArray(rawRoutineOrWorkouts)) {
-          const grouped = {};
-          Object.keys(DEFAULT_WORKOUTS).forEach(k => {
-            const shortK = k.split(' (')[0];
-            const foundList = rawRoutineOrWorkouts[k] || rawRoutineOrWorkouts[shortK];
-            if (Array.isArray(foundList) && foundList.length > 0) {
-              grouped[k] = foundList.map((item, idx) => ({
-                id: item.id || ('ex-' + idx),
-                block: item.block || 'Block 1',
-                loc: item.loc || 'Downstairs',
-                name: item.name,
-                sets: Number(item.sets) || 3,
-                minReps: Number(item.minReps) || 6,
-                maxReps: Number(item.maxReps) || 10,
-                step: typeof item.step === 'number' ? item.step : 2.5,
-                rest: Number(item.rest) || 120,
-                roundRest: Number(item.roundRest) || 150,
-                bar: item.bar === 'bw' ? 'none' : (item.bar || 'bar10'),
-                starterWeight: typeof item.starterWeight === 'number'
-                  ? item.starterWeight
-                  : (typeof item.defaultWeight === 'number' ? item.defaultWeight : 0),
-                primaryCompound: Boolean(item.primaryCompound)
-              }));
-            } else {
-              grouped[k] = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS[k]));
-            }
-          });
-          return grouped;
-        }
-
-        return JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-      }
-
-      function normalizeHistoryEntries(rawHistoryOrLogs) {
-        if (!Array.isArray(rawHistoryOrLogs)) return [];
-        const flat = [];
-
-        rawHistoryOrLogs.forEach((entry, idx) => {
-          if (!entry || typeof entry !== 'object') return;
-          const date = entry.date || '2026-11-30';
-          const split = normalizeSplitName(entry.split);
-
-          if (entry.exercise && Array.isArray(entry.reps)) {
-            flat.push({
-              id: entry.id || ('h-' + date + '-' + entry.exercise + '-' + idx),
-              date,
-              split,
-              exercise: entry.exercise,
-              weight: Number(entry.weight) || 0,
-              reps: entry.reps.map(r => Number(r) || 0),
-              startTime: entry.startTime || null,
-              endTime: entry.endTime || null,
-              durationMins: entry.durationMins || null
-            });
-          } else if (Array.isArray(entry.exercises)) {
-            entry.exercises.forEach((ex, exIdx) => {
-              if (!ex || !ex.name || !Array.isArray(ex.sets) || ex.sets.length === 0) return;
-              flat.push({
-                id: (entry.id || 'sess') + '-' + exIdx,
-                date,
-                split,
-                exercise: ex.name,
-                weight: Number(ex.sets[0].weight) || 0,
-                reps: ex.sets.map(s => Number(s.reps) || 0),
-                startTime: entry.startTime || null,
-                endTime: entry.endTime || null,
-                durationMins: entry.durationMins || null
-              });
-            });
+      // ---------- Migration & Non-Destructive Remap ----------
+      function remapLegAttachmentHistory(historyList) {
+        return historyList.map(h => {
+          const copy = Object.assign({}, h);
+          if (copy.split === 'Lower A (Fri)' && copy.exercise === 'Bench Leg Curl Attachment') {
+            copy.exercise = 'Seated Leg Extension';
           }
+          if (copy.split === 'Lower B (Alt)' && copy.exercise === 'Bench Leg Extension / Leg Curl') {
+            copy.exercise = 'Lying Leg Curl';
+          }
+          if (!copy.mode) {
+            copy.mode = String(copy.split || '').startsWith('Travel ') ? 'travel' : 'home';
+          }
+          return copy;
         });
+      }
 
-        return flat;
+      function remapTemplateExercises(workoutsObj) {
+        const w = workoutsObj || JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+        if (Array.isArray(w['Lower A (Fri)'])) {
+          w['Lower A (Fri)'].forEach(ex => {
+            if (ex.id === 'la4' || ex.name === 'Bench Leg Curl Attachment') {
+              ex.name = 'Seated Leg Extension';
+            }
+          });
+        }
+        if (Array.isArray(w['Lower B (Alt)'])) {
+          w['Lower B (Alt)'].forEach(ex => {
+            if (ex.id === 'lb4' || ex.name === 'Bench Leg Extension / Leg Curl') {
+              ex.name = 'Lying Leg Curl';
+            }
+          });
+        }
+        return w;
       }
 
       function mergeHistory(existingList, incomingList) {
         const idSet = new Set();
         const sigSet = new Set();
-        const combined = [];
-
-        const addEntry = item => {
+        const out = [];
+        const add = item => {
           const sig = item.date + '|' + item.exercise;
           if ((item.id && idSet.has(item.id)) || sigSet.has(sig)) return;
           if (item.id) idSet.add(item.id);
           sigSet.add(sig);
-          combined.push(item);
+          out.push(item);
         };
-
-        existingList.forEach(addEntry);
-        incomingList.forEach(addEntry);
-
-        return combined.sort((a, b) => a.date.localeCompare(b.date));
+        existingList.forEach(add);
+        incomingList.forEach(add);
+        return out.sort((a, b) => a.date.localeCompare(b.date));
       }
 
-      // ---------- Persistence & Non-Destructive Auto-Migration ----------
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(k);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
+            }
+          }
           if (raw) {
             const parsed = JSON.parse(raw);
+            state.version = APP_VERSION;
             state.activeTab = parsed.activeTab || 'workout';
-            state.activeSplit = normalizeSplitName(parsed.activeSplit || 'Upper A (Mon)');
+            state.workoutMode = parsed.workoutMode === 'travel' ? 'travel' : 'home';
+            state.activeSplit = parsed.activeSplit || 'Upper A (Mon)';
+            state.activeTravelSplit = parsed.activeTravelSplit || 'Travel Upper A';
             state.readiness = parsed.readiness === 'deload' ? 'deload' : 'normal';
-            state.gym = normalizeGym(parsed.gym);
-
-            const candidateWorkouts = parsed.workouts || parsed.routine;
-            state.workouts = normalizeWorkouts(candidateWorkouts);
-            if (!state.workouts[state.activeSplit] || state.workouts[state.activeSplit].length === 0) {
-              state.activeSplit = 'Upper A (Mon)';
+            if (parsed.gym && parsed.gym.bars && parsed.gym.plates) {
+              state.gym = parsed.gym;
             }
-
-            const savedHist = normalizeHistoryEntries(parsed.history || parsed.logs || []);
-            state.history = mergeHistory(savedHist, PREBAKED_HISTORY);
+            state.workouts = remapTemplateExercises(parsed.workouts || DEFAULT_WORKOUTS);
+            const rawHist = Array.isArray(parsed.history) ? parsed.history : [];
+            const remapped = remapLegAttachmentHistory(rawHist);
+            state.history = mergeHistory(remapped, PREBAKED_HISTORY);
             state.activeSession = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
             state.sessionStartTs = typeof parsed.sessionStartTs === 'number' ? parsed.sessionStartTs : null;
             if (parsed.selectedChartEx) state.selectedChartEx = parsed.selectedChartEx;
             if (parsed.summaryRange) state.summaryRange = parsed.summaryRange;
-            return;
           }
-
-          // Upgrade safely from v10.4 or earlier keys without overwriting user workouts/history
-          let foundLegacyHist = [];
-          for (const key of LEGACY_KEYS) {
-            const legacyRaw = localStorage.getItem(key);
-            if (legacyRaw) {
-              const old = JSON.parse(legacyRaw);
-              if (old.gym) state.gym = normalizeGym(old.gym);
-              const legacyWorkouts = old.workouts || old.routine;
-              if (legacyWorkouts) {
-                state.workouts = normalizeWorkouts(legacyWorkouts);
-              }
-              if (old.selectedChartEx) state.selectedChartEx = old.selectedChartEx;
-              foundLegacyHist = normalizeHistoryEntries(old.history || old.logs || []);
-              break;
-            }
-          }
-
-          state.history = mergeHistory(foundLegacyHist, PREBAKED_HISTORY);
           saveState();
-        } catch (err) {
-          state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-          state.history = JSON.parse(JSON.stringify(PREBAKED_HISTORY));
-          state.activeSession = {};
-          showError('Recovered from corrupted storage: ' + err.message);
+        } catch (e) {
+          saveState();
         }
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showError('Could not save to localStorage: ' + err.message);
-        }
-      }
-
-      function showError(msg) {
-        const el = document.getElementById('error-banner');
-        if (el) {
-          el.textContent = msg;
-          el.style.display = 'block';
-        }
+        } catch (e) { /* Ignore quota errors */ }
       }
 
       function showToast(msg) {
@@ -1900,27 +1340,19 @@
         t.textContent = msg;
         t.classList.add('show');
         clearTimeout(t._timer);
-        t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2500);
       }
 
-      // ---------- Plate Math & Warm-Up Calculator ----------
+      // ---------- Plate Math & Helpers ----------
       function solvePlates(totalWeight, barKey) {
-        const effectiveBar = (!barKey || barKey === 'bw') ? 'none' : barKey;
-        const barObj = state.gym.bars[effectiveBar] || state.gym.bars.bar10;
-        if (effectiveBar === 'none' || barObj.weight === 0) {
-          return {
-            barLabel: 'Bodyweight',
-            perSide: [],
-            remainder: 0,
-            text: totalWeight > 0 ? '+' + totalWeight + 'kg Added' : 'Bodyweight'
-          };
+        const barObj = state.gym.bars[barKey] || state.gym.bars.none;
+        if (!barKey || barKey === 'none' || barObj.weight === 0) {
+          return { text: totalWeight > 0 ? '+' + totalWeight + 'kg Added' : 'Bodyweight / Band' };
         }
-        const barW = barObj.weight;
-        const perSideTarget = Math.max(0, (totalWeight - barW) / 2);
+        const perSideTarget = Math.max(0, (totalWeight - barObj.weight) / 2);
         const denoms = [20, 10, 5, 2.5, 1.25, 0.5];
         let rem = Math.round(perSideTarget * 100) / 100;
         const used = [];
-
         for (const d of denoms) {
           const maxPerSide = Math.floor((state.gym.plates[String(d)] || 0) / 2);
           let count = 0;
@@ -1930,646 +1362,80 @@
             count++;
           }
         }
-
         const plateStr = used.length ? '[' + used.join('+') + '/side]' : '[Bar Only]';
-        const warnStr = rem > 0.05 ? ' (' + rem + 'kg short)' : '';
-        return {
-          barLabel: barObj.label,
-          perSide: used,
-          remainder: rem,
-          text: barObj.label + ' ' + plateStr + warnStr
-        };
-      }
-
-      function computeWarmup(workingWeight, barKey, step) {
-        if (!barKey || barKey === 'none' || barKey === 'bw' || workingWeight <= 15) return null;
-        const barObj = state.gym.bars[barKey] || state.gym.bars.bar10;
-        const barW = barObj.weight;
-        const inc = step >= 2.5 ? 2.5 : 1.0;
-
-        function roundToStep(w) {
-          const clamped = Math.max(barW, w);
-          return Math.round(clamped / inc) * inc;
-        }
-
-        const w1 = roundToStep(workingWeight * 0.5);
-        const w2 = roundToStep(workingWeight * 0.75);
-        const p1 = solvePlates(w1, barKey);
-        const p2 = solvePlates(w2, barKey);
-
-        const s1Plates = p1.perSide.length ? '[' + p1.perSide.join('+') + '/side]' : '[Bar]';
-        const s2Plates = p2.perSide.length ? '[' + p2.perSide.join('+') + '/side]' : '[Bar]';
-
-        return '🔥 Warm-up: 1×8 @ ' + w1 + 'kg ' + s1Plates + ' → 1×4 @ ' + w2 + 'kg ' + s2Plates;
-      }
-
-      // ---------- Double Progression + Breakout Re-Anchoring ----------
-      function getExerciseHistory(exName) {
-        return state.history
-          .filter(h => h.exercise === exName && Array.isArray(h.reps) && h.reps.length > 0)
-          .sort((a, b) => a.date.localeCompare(b.date));
-      }
-
-      function checkStall(exName) {
-        const hist = getExerciseHistory(exName);
-        if (hist.length < 3) return false;
-        const last3 = hist.slice(-3);
-        const vol = h => h.reps.reduce((acc, r) => acc + ((h.weight || 1) * r), 0);
-        return last3[2].weight <= last3[1].weight &&
-               last3[1].weight <= last3[0].weight &&
-               vol(last3[2]) <= vol(last3[1]) &&
-               vol(last3[1]) <= vol(last3[0]);
-      }
-
-      function getTargetPlan(ex) {
-        const displayName = ex._todayName || ex.name;
-        const hist = getExerciseHistory(displayName);
-        const isDeload = state.readiness === 'deload';
-        const effectiveSets = isDeload ? Math.max(1, Math.ceil(ex.sets * 0.5)) : ex.sets;
-
-        if (hist.length === 0) {
-          const startW = typeof ex.starterWeight === 'number' ? ex.starterWeight : 0;
-          const deloadW = isDeload && startW > 0 ? Math.max(0, Math.round((startW * 0.9) / 2.5) * 2.5) : startW;
-          return {
-            weight: deloadW,
-            targets: Array(effectiveSets).fill(ex.minReps),
-            note: isDeload
-              ? 'Deload (-50% sets, -10% load) from ' + startW + 'kg'
-              : 'Starter baseline: ' + startW + 'kg × ' + ex.minReps + '–' + ex.maxReps,
-            badge: null
-          };
-        }
-
-        const last = hist[hist.length - 1];
-        const lastW = Number(last.weight) || 0;
-        const rawReps = last.reps.slice(0, ex.sets);
-        while (rawReps.length < ex.sets) {
-          rawReps.push(rawReps[rawReps.length - 1] || ex.minReps);
-        }
-
-        if (isDeload) {
-          const deloadW = lastW > 0 ? Math.max(0, Math.round((lastW * 0.9) / 2.5) * 2.5) : 0;
-          return {
-            weight: deloadW,
-            targets: Array(effectiveSets).fill(ex.minReps),
-            note: 'Deload (-50% sets, -10% load) from ' + lastW + 'kg',
-            badge: null
-          };
-        }
-
-        const allHitCeiling = rawReps.every(r => r >= ex.maxReps);
-        const lastRep = rawReps[rawReps.length - 1];
-        const prevRep = rawReps.length >= 2 ? rawReps[rawReps.length - 2] : lastRep;
-        const breakoutExceed = lastRep >= ex.maxReps + 2;
-
-        // 1. All sets hit >= maxReps -> standard weight increment
-        if (allHitCeiling && ex.step > 0) {
-          const nextW = Math.round((lastW + ex.step) * 100) / 100;
-          return {
-            weight: nextW,
-            targets: Array(ex.sets).fill(ex.minReps),
-            note: 'Progressed +' + ex.step + 'kg from ' + lastW + 'kg (' + last.date + ')',
-            badge: null
-          };
-        }
-
-        // 2. Breakout final set >= maxReps + 2 -> immediate weight bump
-        if (breakoutExceed && ex.step > 0) {
-          const nextW = Math.round((lastW + ex.step) * 100) / 100;
-          return {
-            weight: nextW,
-            targets: Array(ex.sets).fill(ex.minReps),
-            note: 'Final set hit ' + lastRep + ' reps (≥' + (ex.maxReps + 2) + ') → +' + ex.step + 'kg',
-            badge: '🚀 Breakout +2'
-          };
-        }
-
-        // 3. Average-capacity re-anchoring when final set hits maxReps or exceeds previous set by 3+
-        const isBreakoutFinal = lastRep >= ex.maxReps || lastRep >= prevRep + 3;
-        if (isBreakoutFinal) {
-          const sumReps = rawReps.reduce((a, b) => a + b, 0);
-          const avgCap = Math.min(ex.maxReps, Math.ceil(sumReps / rawReps.length));
-          if (avgCap >= ex.maxReps && ex.step > 0) {
-            const nextW = Math.round((lastW + ex.step) * 100) / 100;
-            return {
-              weight: nextW,
-              targets: Array(ex.sets).fill(ex.minReps),
-              note: 'Average capacity reached ' + avgCap + ' reps → +' + ex.step + 'kg',
-              badge: '🚀 Breakout Avg'
-            };
-          }
-          const reAnchored = rawReps.map(r => Math.max(Math.min(ex.maxReps, r + 1), avgCap));
-          return {
-            weight: lastW,
-            targets: reAnchored,
-            note: 'Last (' + last.date + '): ' + lastW + 'kg × [' + rawReps.join(', ') + '] → Re-anchored',
-            badge: '📈 Re-anchored (' + avgCap + ' avg)'
-          };
-        }
-
-        // 4. Standard progression: increment lowest set(s) by +1 rep toward maxReps
-        const minInLast = Math.min(...rawReps);
-        const targets = rawReps.map(r => (r === minInLast ? Math.min(ex.maxReps, r + 1) : r));
-        return {
-          weight: lastW,
-          targets,
-          note: 'Last (' + last.date + '): ' + lastW + 'kg × [' + rawReps.join(', ') + ']',
-          badge: null
-        };
-      }
-
-      function ensureExerciseDraft(ex) {
-        const plan = getTargetPlan(ex);
-        if (!state.activeSession[ex.id] || state.activeSession[ex.id].sets.length !== plan.targets.length) {
-          state.activeSession[ex.id] = {
-            sets: plan.targets.map(t => ({
-              weight: plan.weight,
-              reps: t,
-              baseTarget: t,
-              done: false
-            })),
-            autoRegNote: null,
-            pulseSets: {}
-          };
-        }
-        return state.activeSession[ex.id];
-      }
-
-      // ---------- Session Clock ----------
-      function startSessionClockNow() {
-        state.sessionStartTs = Date.now();
-        saveState();
-        updateSessionClockUI();
-      }
-
-      function clearSessionClock() {
-        state.sessionStartTs = null;
-        saveState();
-        updateSessionClockUI();
-      }
-
-      function updateSessionClockUI() {
-        const btn = document.getElementById('session-clock-btn');
-        if (!btn) return;
-        if (!state.sessionStartTs) {
-          btn.textContent = '⏱ Ready';
-          btn.classList.remove('active-emerald');
-          return;
-        }
-        const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTs) / 60000));
-        btn.textContent = '⏱ ' + mins + 'm';
-        btn.classList.add('active-emerald');
-      }
-
-      function openSessionTimeModal() {
-        const desc = document.getElementById('clock-modal-desc');
-        if (!state.sessionStartTs) {
-          desc.textContent = 'The workout clock starts automatically when you check Done on your first set, or you can start it manually now.';
-        } else {
-          const d = new Date(state.sessionStartTs);
-          const hhmm = d.toTimeString().slice(0, 5);
-          const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTs) / 60000));
-          desc.textContent = 'Session started at ' + hhmm + ' (' + mins + ' min elapsed). Total duration will be saved automatically when you finish your workout.';
-        }
-        document.getElementById('clock-backdrop').classList.add('open');
-      }
-
-      function openConfirmModal(title, message, onConfirm) {
-        document.getElementById('confirm-modal-title').textContent = title;
-        document.getElementById('confirm-modal-msg').textContent = message;
-        pendingConfirmCallback = onConfirm;
-        document.getElementById('confirm-backdrop').classList.add('open');
-      }
-
-      function closeModalById(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('open');
-      }
-
-      // ---------- Core Actions ----------
-      function switchTab(tab) {
-        state.activeTab = tab;
-        document.querySelectorAll('.main-tab').forEach(b => {
-          b.classList.toggle('active', b.dataset.tab === tab);
-        });
-        saveState();
-        render();
-      }
-
-      function selectSplit(split) {
-        state.activeSplit = split;
-        saveState();
-        render();
-      }
-
-      function toggleReadiness() {
-        state.readiness = state.readiness === 'normal' ? 'deload' : 'normal';
-        updateReadinessUI();
-        state.activeSession = {};
-        saveState();
-        render();
-      }
-
-      function updateReadinessUI() {
-        const btn = document.getElementById('readiness-btn');
-        if (!btn) return;
-        if (state.readiness === 'normal') {
-          btn.textContent = 'Normal (Push)';
-          btn.className = 'pill-btn active-emerald';
-        } else {
-          btn.textContent = 'Deload (-50% Sets)';
-          btn.className = 'pill-btn active-amber';
-        }
-      }
-
-      function cycleBar(exId) {
-        const list = state.workouts[state.activeSplit] || [];
-        const ex = list.find(e => e.id === exId);
-        if (!ex) return;
-        const order = ['bar10', 'bar5', 'db1', 'none'];
-        const curr = ex._todayBar || (ex.bar === 'bw' ? 'none' : ex.bar);
-        const next = order[(order.indexOf(curr) + 1) % order.length];
-        if (ex._todayBar) {
-          ex._todayBar = next;
-        } else {
-          ex.bar = next;
-        }
-        saveState();
-        render();
-      }
-
-      function adjustSet(exId, setIdx, field, delta) {
-        const draft = state.activeSession[exId];
-        if (!draft || !draft.sets[setIdx]) return;
-        const s = draft.sets[setIdx];
-        if (field === 'weight') {
-          s.weight = Math.max(0, Math.round((s.weight + delta) * 100) / 100);
-          for (let i = setIdx + 1; i < draft.sets.length; i++) {
-            if (!draft.sets[i].done) draft.sets[i].weight = s.weight;
-          }
-        } else {
-          s.reps = Math.max(0, s.reps + delta);
-        }
-        saveState();
-        render();
-      }
-
-      function setDirectValue(exId, setIdx, field, rawVal) {
-        const draft = state.activeSession[exId];
-        if (!draft || !draft.sets[setIdx]) return;
-        const parsed = parseFloat(rawVal);
-        if (isNaN(parsed)) return;
-
-        const s = draft.sets[setIdx];
-        if (field === 'weight') {
-          s.weight = Math.max(0, Math.round(parsed * 100) / 100);
-          for (let i = setIdx + 1; i < draft.sets.length; i++) {
-            if (!draft.sets[i].done) draft.sets[i].weight = s.weight;
-          }
-        } else {
-          s.reps = Math.min(99, Math.max(0, Math.round(parsed)));
-        }
-        saveState();
-        render();
-      }
-
-      function toggleDone(exId, setIdx) {
-        const list = state.workouts[state.activeSplit] || [];
-        const ex = list.find(e => e.id === exId);
-        const draft = state.activeSession[exId];
-        if (!ex || !draft || !draft.sets[setIdx]) return;
-
-        const targetSet = draft.sets[setIdx];
-        const wasDone = targetSet.done;
-        targetSet.done = !wasDone;
-
-        if (!wasDone && !state.sessionStartTs) {
-          startSessionClockNow();
-        }
-
-        if (!wasDone) {
-          const actualReps = targetSet.reps;
-          const activeTarget = targetSet.baseTarget;
-
-          if (setIdx < draft.sets.length - 1) {
-            const spanLabel = setIdx === 0 ? 'S2–S3' : 'S3';
-
-            // Inter-Set Fatigue Cap: missed target caps uncompleted downstream sets at or below actualReps
-            if (actualReps < activeTarget) {
-              const drop = activeTarget - actualReps;
-              draft.pulseSets = {};
-              let newCap = actualReps;
-
-              for (let i = setIdx + 1; i < draft.sets.length; i++) {
-                if (!draft.sets[i].done) {
-                  if (drop >= 2) {
-                    newCap = Math.max(1, actualReps - 1);
-                  } else {
-                    newCap = Math.max(1, Math.min(draft.sets[i].baseTarget, actualReps));
-                  }
-                  draft.sets[i].reps = newCap;
-                  draft.sets[i].baseTarget = newCap;
-                  draft.pulseSets[i] = 'down';
-                }
-              }
-
-              draft.autoRegNote = {
-                type: 'down',
-                text: '⚡ Auto-Reg: ' + spanLabel + ' capped at ' + newCap + ' reps'
-              };
-            } else if (actualReps > activeTarget) {
-              draft.pulseSets = {};
-              let bumpedVal = activeTarget;
-              for (let i = setIdx + 1; i < draft.sets.length; i++) {
-                if (!draft.sets[i].done) {
-                  bumpedVal = Math.min(ex.maxReps, Math.max(1, draft.sets[i].baseTarget + 1));
-                  draft.sets[i].reps = bumpedVal;
-                  draft.sets[i].baseTarget = bumpedVal;
-                  draft.pulseSets[i] = 'up';
-                }
-              }
-              draft.autoRegNote = {
-                type: 'up',
-                text: '⚡ Auto-Reg: ' + spanLabel + ' bumped +1 rep'
-              };
-            }
-          }
-
-          startRest(ex.roundRest || ex.rest || 120);
-        } else {
-          const plan = getTargetPlan(ex);
-          for (let i = setIdx; i < draft.sets.length; i++) {
-            if (!draft.sets[i].done) {
-              const orig = plan.targets[i] || ex.minReps;
-              draft.sets[i].reps = orig;
-              draft.sets[i].baseTarget = orig;
-            }
-          }
-          draft.autoRegNote = null;
-          draft.pulseSets = {};
-        }
-
-        saveState();
-        render();
-
-        if (draft.pulseSets && Object.keys(draft.pulseSets).length > 0) {
-          setTimeout(() => {
-            if (state.activeSession[exId]) {
-              state.activeSession[exId].pulseSets = {};
-            }
-          }, 1150);
-        }
-      }
-
-      function applyStallAction(exId, action) {
-        const list = state.workouts[state.activeSplit] || [];
-        const ex = list.find(e => e.id === exId);
-        const draft = state.activeSession[exId];
-        if (!ex || !draft) return;
-
-        const currW = draft.sets[0].weight;
-        const newW = action === 'deload'
-          ? Math.max(0, Math.round((currW * 0.9) / 2.5) * 2.5)
-          : Math.round((currW + 0.5) * 100) / 100;
-
-        draft.sets.forEach(s => {
-          s.weight = newW;
-          s.reps = ex.minReps;
-          s.baseTarget = ex.minReps;
-          s.done = false;
-        });
-        showToast(action === 'deload' ? '10% Deload set to ' + newW + 'kg' : 'Micro-load set to ' + newW + 'kg');
-        saveState();
-        render();
-      }
-
-      function finishSession() {
-        const list = state.workouts[state.activeSplit] || [];
-        const completed = [];
-
-        for (const ex of list) {
-          const draft = state.activeSession[ex.id];
-          if (!draft) continue;
-          const doneSets = draft.sets.filter(s => s.done);
-          if (doneSets.length > 0) {
-            completed.push({
-              exercise: ex._todayName || ex.name,
-              weight: doneSets[0].weight,
-              reps: doneSets.map(s => s.reps)
-            });
-          }
-        }
-
-        if (completed.length === 0) {
-          showToast('Check Done on at least 1 set first!');
-          return;
-        }
-
-        const now = new Date();
-        const endTime = now.toTimeString().slice(0, 5);
-        const startObj = state.sessionStartTs ? new Date(state.sessionStartTs) : new Date(now.getTime() - 45 * 60000);
-        const startTime = startObj.toTimeString().slice(0, 5);
-        const durationMins = Math.max(5, Math.round((now.getTime() - startObj.getTime()) / 60000));
-        const todayStr = now.toISOString().slice(0, 10);
-
-        completed.forEach((item, idx) => {
-          state.history.push({
-            id: 'log-' + Date.now() + '-' + idx,
-            date: todayStr,
-            split: state.activeSplit,
-            exercise: item.exercise,
-            weight: item.weight,
-            reps: item.reps,
-            startTime,
-            endTime,
-            durationMins
-          });
-        });
-
-        list.forEach(ex => {
-          delete ex._todayName;
-          delete ex._todayBar;
-        });
-        state.activeSession = {};
-        state.sessionStartTs = null;
-        stopRest();
-        saveState();
-        updateSessionClockUI();
-        showToast('Saved ' + state.activeSplit + ' (' + durationMins + ' min)!');
-        switchTab('progress');
-      }
-
-      // ---------- Swap Exercise Drawer ----------
-      function openSwapModal(exId) {
-        currentSwapExId = exId;
-        const list = state.workouts[state.activeSplit] || [];
-        const ex = list.find(e => e.id === exId);
-        if (!ex) return;
-
-        const currName = ex._todayName || ex.name;
-        document.getElementById('swap-modal-title').textContent = 'Swap: ' + currName;
-        const alts = SWAP_LIBRARY[currName] || SWAP_LIBRARY[ex.name] || [
-          {
-            name: currName + ' (Slow Tempo 3-1-1)',
-            bar: ex.bar,
-            step: ex.step,
-            cue: 'Use a strict 3-second lowering phase and 1-second pause at peak stretch to increase stimulus with lighter load.'
-          }
-        ];
-
-        const container = document.getElementById('swap-options-list');
-        container.innerHTML = alts.map((alt, idx) => {
-          const hist = getExerciseHistory(alt.name);
-          const histText = hist.length
-            ? 'Last logged (' + hist[hist.length - 1].date + '): ' + hist[hist.length - 1].weight + 'kg × [' + hist[hist.length - 1].reps.join(', ') + ']'
-            : (typeof alt.starterWeight === 'number'
-                ? 'Pre-seeded starting load: ' + alt.starterWeight + 'kg'
-                : 'No prior log yet (starts fresh at conservative load)');
-
-          return (
-            '<div class="alt-card">' +
-              '<h4 class="alt-title">' + alt.name + '</h4>' +
-              '<p class="alt-cue">' + alt.cue + '</p>' +
-              '<div class="alt-hist">' + histText + '</div>' +
-              '<div class="alt-btns">' +
-                '<button type="button" class="btn-outline" data-swap-idx="' + idx + '" data-swap-perm="0">Swap Today Only</button>' +
-                '<button type="button" class="btn-solid" data-swap-idx="' + idx + '" data-swap-perm="1">Update Routine</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        document.getElementById('swap-backdrop').classList.add('open');
-      }
-
-      function applySwap(altIdx, permanent) {
-        const list = state.workouts[state.activeSplit] || [];
-        const ex = list.find(e => e.id === currentSwapExId);
-        if (!ex) return;
-
-        const currName = ex._todayName || ex.name;
-        const alts = SWAP_LIBRARY[currName] || SWAP_LIBRARY[ex.name] || [
-          { name: currName + ' (Slow Tempo 3-1-1)', bar: ex.bar, step: ex.step }
-        ];
-        const chosen = alts[altIdx];
-        if (!chosen) return;
-
-        const hist = getExerciseHistory(chosen.name);
-        const startW = hist.length
-          ? hist[hist.length - 1].weight
-          : (typeof chosen.starterWeight === 'number'
-              ? chosen.starterWeight
-              : Math.round(((ex.starterWeight || 10) * 0.75) / 2.5) * 2.5);
-        const nextMin = chosen.minReps || ex.minReps;
-        const nextMax = chosen.maxReps || ex.maxReps;
-
-        if (permanent) {
-          ex.name = chosen.name;
-          ex.bar = chosen.bar;
-          ex.step = chosen.step;
-          ex.minReps = nextMin;
-          ex.maxReps = nextMax;
-          ex.starterWeight = startW;
-          delete ex._todayName;
-          delete ex._todayBar;
-          delete state.activeSession[ex.id];
-          showToast('Routine updated to ' + chosen.name);
-        } else {
-          ex._todayName = chosen.name;
-          ex._todayBar = chosen.bar;
-          state.activeSession[ex.id] = {
-            sets: Array(ex.sets).fill(0).map(() => ({
-              weight: startW,
-              reps: nextMin,
-              baseTarget: nextMin,
-              done: false
-            })),
-            autoRegNote: { type: 'up', text: '⇄ Swapped for today: ' + chosen.name },
-            pulseSets: {}
-          };
-          showToast('Swapped today to ' + chosen.name);
-        }
-
-        saveState();
-        closeModalById('swap-backdrop');
-        render();
-      }
-
-      // ---------- Plate Inventory Modal ----------
-      function openPlatesModal() {
-        const grid = document.getElementById('plate-inv-grid');
-        const denoms = ['20', '10', '5', '2.5', '1.25', '0.5'];
-        grid.innerHTML = denoms.map(d => (
-          '<div class="inv-item">' +
-            '<span>' + d + ' kg plates</span>' +
-            '<input type="number" min="0" step="2" id="inv-plate-' + d + '" value="' + (state.gym.plates[d] || 0) + '" />' +
-          '</div>'
-        )).join('');
-        document.getElementById('plates-backdrop').classList.add('open');
-      }
-
-      function savePlateInventory() {
-        const denoms = ['20', '10', '5', '2.5', '1.25', '0.5'];
-        denoms.forEach(d => {
-          const el = document.getElementById('inv-plate-' + d);
-          const val = el ? parseInt(el.value, 10) : 0;
-          state.gym.plates[d] = isNaN(val) ? 0 : Math.max(0, val);
-        });
-        saveState();
-        closeModalById('plates-backdrop');
-        showToast('Home gym plates updated!');
-        render();
-      }
-
-      // ---------- Rest Timer ----------
-      function formatMMSS(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        return m + ':' + s;
+        return { text: barObj.label + ' ' + plateStr };
       }
 
       function formatShortDate(iso) {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const parts = String(iso || '').split('-');
         if (parts.length !== 3) return iso;
-        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
-        return parseInt(parts[2], 10) + ' ' + months[mIdx];
+        return parseInt(parts[2], 10) + ' ' + months[Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1))];
       }
 
-      function playChime() {
-        try {
-          if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          const ctx = new Ctx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.35);
-          gain.gain.setValueAtTime(0.18, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.42);
-        } catch (e) { /* Ignore audio policy block */ }
+      function getCurrentSplitName() {
+        return state.workoutMode === 'travel' ? state.activeTravelSplit : state.activeSplit;
       }
 
-      function startRest(seconds) {
+      function getCurrentExercises() {
+        if (state.workoutMode === 'travel') {
+          return TRAVEL_WORKOUTS[state.activeTravelSplit] || TRAVEL_WORKOUTS['Travel Upper A'];
+        }
+        return state.workouts[state.activeSplit] || DEFAULT_WORKOUTS['Upper A (Mon)'];
+      }
+
+      function getExerciseHistory(exName, modeFilter) {
+        return state.history
+          .filter(h => h.exercise === exName && (!modeFilter || (h.mode || 'home') === modeFilter))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function ensureExerciseDraft(ex) {
+        const modeFilter = state.workoutMode;
+        const hist = getExerciseHistory(ex.name, modeFilter);
+        const isDeload = state.readiness === 'deload';
+        const effectiveSets = isDeload ? Math.max(1, Math.ceil(ex.sets * 0.5)) : ex.sets;
+
+        if (!state.activeSession[ex.id] || state.activeSession[ex.id].sets.length !== effectiveSets) {
+          let targetW = typeof ex.starterWeight === 'number' ? ex.starterWeight : 0;
+          let targetReps = ex.minReps;
+          if (hist.length > 0) {
+            const last = hist[hist.length - 1];
+            targetW = Number(last.weight) || 0;
+            const avgR = Math.round(last.reps.reduce((a, b) => a + b, 0) / last.reps.length);
+            targetReps = Math.min(ex.maxReps, Math.max(ex.minReps, avgR));
+          }
+          if (isDeload && targetW > 0) {
+            targetW = Math.round((targetW * 0.9) / 2.5) * 2.5;
+          }
+          state.activeSession[ex.id] = {
+            sets: Array(effectiveSets).fill(0).map(() => ({
+              weight: targetW,
+              reps: targetReps,
+              done: false
+            }))
+          };
+        }
+        return state.activeSession[ex.id];
+      }
+
+      // ---------- Rest Timer ----------
+      function formatMMSS(sec) {
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }
+
+      function startRest(sec) {
         clearInterval(restInterval);
-        restSecondsLeft = seconds;
+        restSecondsLeft = sec;
         const disp = document.getElementById('rest-timer-display');
         if (disp) {
           disp.classList.remove('idle');
           disp.textContent = formatMMSS(restSecondsLeft);
         }
-
         restInterval = setInterval(() => {
           restSecondsLeft--;
           if (restSecondsLeft <= 0) {
             stopRest();
-            playChime();
             showToast('Rest complete — next set!');
           } else if (disp) {
             disp.textContent = formatMMSS(restSecondsLeft);
@@ -2587,159 +1453,210 @@
         }
       }
 
+      // ---------- Session Clock ----------
+      function updateSessionClockUI() {
+        const btn = document.getElementById('session-clock-btn');
+        if (!btn) return;
+        if (!state.sessionStartTs) {
+          btn.textContent = '⏱ Ready';
+          btn.classList.remove('active-emerald');
+          return;
+        }
+        const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTs) / 60000));
+        btn.textContent = '⏱ ' + mins + 'm';
+        btn.classList.add('active-emerald');
+      }
+
+      // ---------- Actions ----------
+      function finishSession() {
+        const splitName = getCurrentSplitName();
+        const exercises = getCurrentExercises();
+        const completed = [];
+
+        exercises.forEach(ex => {
+          const draft = state.activeSession[ex.id];
+          if (!draft) return;
+          const doneSets = draft.sets.filter(s => s.done);
+          if (doneSets.length > 0) {
+            completed.push({
+              exercise: ex.name,
+              weight: doneSets[0].weight,
+              reps: doneSets.map(s => s.reps)
+            });
+          }
+        });
+
+        if (completed.length === 0) {
+          showToast('Check Done on at least 1 set first!');
+          return;
+        }
+
+        const now = new Date();
+        const endTime = now.toTimeString().slice(0, 5);
+        const startObj = state.sessionStartTs ? new Date(state.sessionStartTs) : new Date(now.getTime() - 40 * 60000);
+        const startTime = startObj.toTimeString().slice(0, 5);
+        const durationMins = Math.max(5, Math.round((now.getTime() - startObj.getTime()) / 60000));
+        const todayLocal = getLocalDateString(now);
+
+        completed.forEach((item, idx) => {
+          state.history.push({
+            id: 'log-' + Date.now() + '-' + idx,
+            date: todayLocal,
+            split: splitName,
+            exercise: item.exercise,
+            weight: item.weight,
+            reps: item.reps,
+            startTime,
+            endTime,
+            durationMins,
+            mode: state.workoutMode
+          });
+        });
+
+        exercises.forEach(ex => delete state.activeSession[ex.id]);
+        state.sessionStartTs = null;
+        stopRest();
+        saveState();
+        updateSessionClockUI();
+        showToast('Saved ' + splitName + ' (' + todayLocal + ', ' + durationMins + 'm)!');
+        state.activeTab = state.workoutMode === 'home' ? 'progress' : 'history';
+        render();
+      }
+
       // ---------- Render Views ----------
       function renderWorkoutView() {
-        const splits = ['Upper A (Mon)', 'Lower A (Fri)', 'Upper B (Alt)', 'Lower B (Alt)'];
-        const splitLabels = {
-          'Upper A (Mon)': ['Upper A', 'Mon WFH'],
-          'Lower A (Fri)': ['Lower A', 'Fri AM'],
-          'Upper B (Alt)': ['Upper B', 'Fri PM'],
-          'Lower B (Alt)': ['Lower B', 'Alt / Bonus']
-        };
-
-        const splitBarHtml =
-          '<div class="split-bar">' +
-            splits.map(sp => (
-              '<button type="button" class="split-btn ' + (state.activeSplit === sp ? 'active' : '') + '" data-split="' + sp + '">' +
-                splitLabels[sp][0] +
-                '<span>' + splitLabels[sp][1] + '</span>' +
-              '</button>'
-            )).join('') +
+        const isTravel = state.workoutMode === 'travel';
+        const modeBar =
+          '<div class="mode-bar">' +
+            '<button type="button" class="mode-btn ' + (!isTravel ? 'active-home' : '') + '" data-mode="home">🏋️ Home Gym</button>' +
+            '<button type="button" class="mode-btn ' + (isTravel ? 'active-travel' : '') + '" data-mode="travel">🎒 Travel / Band</button>' +
           '</div>';
 
-        const exercises = state.workouts[state.activeSplit] || [];
-        const cardsHtml = exercises.map(ex => {
-          const draft = ensureExerciseDraft(ex);
-          const plan = getTargetPlan(ex);
-          const displayName = ex._todayName || ex.name;
-          const displayBar = ex._todayBar || (ex.bar === 'bw' ? 'none' : ex.bar);
-          const currWeight = draft.sets[0].weight;
-          const plateInfo = solvePlates(currWeight, displayBar);
-          const warmupText = ex.primaryCompound ? computeWarmup(currWeight, displayBar, ex.step) : null;
-          const isStalled = checkStall(displayName);
-          const wStep = ex.step > 0 ? ex.step : 1.25;
+        const splits = isTravel
+          ? ['Travel Upper A', 'Travel Lower A', 'Travel Upper B', 'Travel Lower B']
+          : ['Upper A (Mon)', 'Lower A (Fri)', 'Upper B (Alt)', 'Lower B (Alt)'];
 
-          const setsHtml = draft.sets.map((s, idx) => {
-            const pulseClass = draft.pulseSets && draft.pulseSets[idx]
-              ? (draft.pulseSets[idx] === 'up' ? 'pulse-up' : 'pulse-down')
-              : '';
-            return (
-              '<div class="set-row ' + (s.done ? 'done' : '') + ' ' + pulseClass + '">' +
-                '<div class="set-label">Set ' + (idx + 1) + '<small>Aim ' + s.baseTarget + '</small></div>' +
-                '<div class="stepper">' +
-                  '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="weight" data-step-delta="' + (-wStep) + '">−</button>' +
-                  '<div class="step-input-wrap">' +
-                    '<input type="number" inputmode="decimal" step="0.25" min="0" class="num-input" value="' + s.weight + '" data-direct-ex="' + ex.id + '" data-direct-idx="' + idx + '" data-direct-field="weight" aria-label="Set ' + (idx + 1) + ' weight kg" />' +
-                    '<span class="unit-lbl">kg</span>' +
-                  '</div>' +
-                  '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="weight" data-step-delta="' + wStep + '">+</button>' +
-                '</div>' +
-                '<div class="stepper">' +
-                  '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="reps" data-step-delta="-1">−</button>' +
-                  '<div class="step-input-wrap">' +
-                    '<input type="number" inputmode="numeric" min="0" max="99" class="num-input reps-in" value="' + s.reps + '" data-direct-ex="' + ex.id + '" data-direct-idx="' + idx + '" data-direct-field="reps" aria-label="Set ' + (idx + 1) + ' reps" />' +
-                    '<span class="unit-lbl">r</span>' +
-                  '</div>' +
-                  '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="reps" data-step-delta="1">+</button>' +
-                '</div>' +
-                '<button type="button" class="done-btn ' + (s.done ? 'checked' : '') + '" data-done-ex="' + ex.id + '" data-done-idx="' + idx + '">' +
-                  (s.done ? '✓ Done' : 'Done') +
-                '</button>' +
-              '</div>'
-            );
-          }).join('');
+        const labels = {
+          'Upper A (Mon)': ['Upper A', 'Mon'],
+          'Lower A (Fri)': ['Lower A', 'Fri'],
+          'Upper B (Alt)': ['Upper B', 'Alt'],
+          'Lower B (Alt)': ['Lower B', 'Alt'],
+          'Travel Upper A': ['Upper A', 'Band/BW'],
+          'Travel Lower A': ['Lower A', 'Band/BW'],
+          'Travel Upper B': ['Upper B', 'Band/BW'],
+          'Travel Lower B': ['Lower B', 'Band/BW']
+        };
+
+        const activeSplitName = getCurrentSplitName();
+        const splitBar =
+          '<div class="split-bar">' +
+            splits.map(sp => {
+              const cls = activeSplitName === sp
+                ? (isTravel ? 'active-travel-split' : 'active')
+                : '';
+              return '<button type="button" class="split-btn ' + cls + '" data-split="' + sp + '">' + labels[sp][0] + '<span>' + labels[sp][1] + '</span></button>';
+            }).join('') +
+          '</div>';
+
+        const notice = isTravel
+          ? '<div class="travel-notice"><strong>Travel / Band Mode:</strong> Logs are saved separately under <em>' + activeSplitName + '</em> so your barbell history and e1RM charts stay clean.</div>'
+          : '';
+
+        const cards = getCurrentExercises().map(ex => {
+          const draft = ensureExerciseDraft(ex);
+          const hist = getExerciseHistory(ex.name, state.workoutMode);
+          const subText = hist.length
+            ? 'Last (' + formatShortDate(hist[hist.length - 1].date) + '): ' + hist[hist.length - 1].weight + 'kg × [' + hist[hist.length - 1].reps.join(', ') + ']'
+            : 'Target: ' + ex.minReps + '–' + ex.maxReps + ' reps';
+          const plateInfo = solvePlates(draft.sets[0].weight, ex.bar);
+          const wStep = ex.step > 0 ? ex.step : 1;
+
+          const setsHtml = draft.sets.map((s, idx) => (
+            '<div class="set-row ' + (s.done ? 'done' : '') + '">' +
+              '<div class="set-label">Set ' + (idx + 1) + '<small>' + ex.minReps + '–' + ex.maxReps + '</small></div>' +
+              '<div class="stepper">' +
+                '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="weight" data-step-delta="' + (-wStep) + '">−</button>' +
+                '<div class="step-input-wrap"><input type="number" inputmode="decimal" step="0.5" min="0" class="num-input" value="' + s.weight + '" data-direct-ex="' + ex.id + '" data-direct-idx="' + idx + '" data-direct-field="weight" /><span class="unit-lbl">kg</span></div>' +
+                '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="weight" data-step-delta="' + wStep + '">+</button>' +
+              '</div>' +
+              '<div class="stepper">' +
+                '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="reps" data-step-delta="-1">−</button>' +
+                '<div class="step-input-wrap"><input type="number" inputmode="numeric" min="0" max="99" class="num-input reps-in" value="' + s.reps + '" data-direct-ex="' + ex.id + '" data-direct-idx="' + idx + '" data-direct-field="reps" /><span class="unit-lbl">r</span></div>' +
+                '<button type="button" class="step-btn" data-step-ex="' + ex.id + '" data-step-idx="' + idx + '" data-step-field="reps" data-step-delta="1">+</button>' +
+              '</div>' +
+              '<button type="button" class="done-btn ' + (s.done ? 'checked' : '') + '" data-done-ex="' + ex.id + '" data-done-idx="' + idx + '">' + (s.done ? '✓ Done' : 'Done') + '</button>' +
+            '</div>'
+          )).join('');
 
           return (
             '<div class="card">' +
               '<div class="ex-header">' +
                 '<div>' +
                   '<div class="tag-row">' +
-                    '<span class="ex-tag">' + ex.block + ' • ' + draft.sets.length + '×' + ex.minReps + '–' + ex.maxReps + '</span>' +
-                    (ex.loc ? '<span class="loc-tag">' + ex.loc + '</span>' : '') +
-                    (plan.badge ? '<span class="breakout-tag">' + plan.badge + '</span>' : '') +
+                    '<span class="ex-tag ' + (isTravel ? 'travel' : '') + '">' + ex.block + ' • ' + draft.sets.length + '×' + ex.minReps + '–' + ex.maxReps + '</span>' +
+                    '<span class="loc-tag">' + ex.loc + '</span>' +
                   '</div>' +
-                  '<h3 class="ex-title">' + displayName + '</h3>' +
-                  '<div class="ex-sub">' + plan.note + '</div>' +
+                  '<h3 class="ex-title">' + ex.name + '</h3>' +
+                  '<div class="ex-sub">' + subText + '</div>' +
                 '</div>' +
-                '<button type="button" class="swap-btn" data-open-swap="' + ex.id + '">⇄ Swap</button>' +
               '</div>' +
-              (isStalled ? (
-                '<div class="stall-banner">' +
-                  '<span>⚠️ 3-session plateau detected</span>' +
-                  '<div class="stall-actions">' +
-                    '<button type="button" class="mini-btn" data-stall-ex="' + ex.id + '" data-stall-act="deload">10% Deload</button>' +
-                    '<button type="button" class="mini-btn" data-stall-ex="' + ex.id + '" data-stall-act="micro">+0.5kg</button>' +
-                  '</div>' +
-                '</div>'
-              ) : '') +
-              (draft.autoRegNote ? (
-                '<div class="autoreg-badge ' + (draft.autoRegNote.type === 'up' ? 'autoreg-up' : 'autoreg-down') + '">' +
-                  draft.autoRegNote.text +
-                '</div>'
-              ) : '') +
-              '<div class="meta-pills">' +
-                '<button type="button" class="plate-pill" data-cycle-bar="' + ex.id + '" title="Tap to switch bar">⇄ ' + plateInfo.text + '</button>' +
-                (warmupText ? '<div class="warmup-pill">' + warmupText + '</div>' : '') +
-              '</div>' +
+              (!isTravel ? '<div class="meta-pills"><div class="plate-pill">' + plateInfo.text + '</div></div>' : '') +
               '<div class="set-list">' + setsHtml + '</div>' +
             '</div>'
           );
         }).join('');
 
         return (
-          splitBarHtml +
-          cardsHtml +
-          '<button type="button" class="finish-btn" data-action="finish-session">Finish &amp; Save ' + state.activeSplit + '</button>'
+          modeBar +
+          splitBar +
+          notice +
+          cards +
+          '<button type="button" class="finish-btn ' + (isTravel ? 'travel' : '') + '" data-action="finish-session">Finish &amp; Save ' + activeSplitName + '</button>'
         );
       }
 
       function renderProgressView() {
-        const activeHist = state.history;
-
+        const homeHist = state.history.filter(h => (h.mode || 'home') === 'home');
         const exSet = new Set([
           'Barbell Flat Bench Press',
           'Standing Barbell Overhead Press',
           'Single-Arm Dumbbell Row on a Flat Bench',
           'Barbell Back Squat',
           'Conventional Barbell Deadlift',
+          'Seated Leg Extension',
+          'Lying Leg Curl',
           'Barbell Romanian Deadlift (RDL)'
         ]);
-        activeHist.forEach(h => exSet.add(h.exercise));
+        homeHist.forEach(h => exSet.add(h.exercise));
         const exList = Array.from(exSet);
         if (!exSet.has(state.selectedChartEx)) state.selectedChartEx = exList[0];
 
-        // 1. e1RM Series
-        const points = [];
-        activeHist
+        const points = homeHist
           .filter(h => h.exercise === state.selectedChartEx)
           .sort((a, b) => a.date.localeCompare(b.date))
-          .forEach(h => {
-            const bestRep = Math.max(...h.reps);
-            const e1 = h.weight > 0 ? h.weight * (1 + bestRep / 30) : bestRep;
-            points.push({
+          .map(h => {
+            const best = Math.max(...h.reps);
+            const e1 = h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
+            return {
               date: formatShortDate(h.date),
               fullDate: h.date,
-              e1rm: Math.round(e1 * 10) / 10,
+              e1rm: e1,
               setText: h.weight + 'kg × [' + h.reps.join(', ') + ']'
-            });
+            };
           });
 
         const prVal = points.length ? Math.max(...points.map(p => p.e1rm)) : 0;
         const peakIdx = points.length ? points.findIndex(p => p.e1rm === prVal) : -1;
-        const selIdx = state.selectedPointIdx !== null && points[state.selectedPointIdx]
+        const selIdx = (state.selectedPointIdx !== null && points[state.selectedPointIdx])
           ? state.selectedPointIdx
           : points.length - 1;
 
-        let lineSvg = '';
-        if (points.length === 0) {
-          lineSvg = '<div style="padding:24px;text-align:center;font-size:12px;color:var(--muted);">No logs yet for ' + state.selectedChartEx + '.</div>';
-        } else {
+        let lineSvg = '<div style="padding:20px;text-align:center;font-size:12px;color:var(--muted);">No logs yet for ' + state.selectedChartEx + '.</div>';
+        if (points.length > 0) {
           const W = 340, H = 165, padL = 38, padR = 18, padT = 22, padB = 26;
-          const plotW = W - padL - padR;
-          const plotH = H - padT - padB;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
           const vals = points.map(p => p.e1rm);
-          const rawMin = Math.min(...vals);
-          const rawMax = Math.max(...vals);
+          const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
           const tickStep = (rawMax - rawMin) <= 10 ? 2.5 : 5;
           let minV = Math.floor((rawMin - tickStep * 0.5) / tickStep) * tickStep;
           let maxV = Math.ceil((rawMax + tickStep * 0.5) / tickStep) * tickStep;
@@ -2747,181 +1664,110 @@
           const spanV = maxV - minV;
 
           const yTicks = [];
-          const stepCount = Math.max(2, Math.min(5, Math.round(spanV / tickStep)));
-          const actualStep = spanV / stepCount;
-          for (let t = 0; t <= stepCount; t++) {
-            const val = Math.round((minV + actualStep * t) * 10) / 10;
-            const y = padT + plotH - ((val - minV) / spanV) * plotH;
-            yTicks.push({ val, y });
+          const count = Math.max(2, Math.min(5, Math.round(spanV / tickStep)));
+          for (let i = 0; i <= count; i++) {
+            const val = Math.round((minV + (spanV / count) * i) * 10) / 10;
+            yTicks.push({ val, y: padT + plotH - ((val - minV) / spanV) * plotH });
           }
 
-          const coords = points.map((p, i) => {
-            const x = points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
-            const y = padT + plotH - ((p.e1rm - minV) / spanV) * plotH;
-            return { x, y, date: p.date, e1rm: p.e1rm, idx: i };
-          });
+          const coords = points.map((p, i) => ({
+            x: points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW,
+            y: padT + plotH - ((p.e1rm - minV) / spanV) * plotH,
+            date: p.date,
+            e1rm: p.e1rm,
+            idx: i
+          }));
 
-          const selCoord = coords[selIdx] || coords[coords.length - 1];
+          const selCoord = coords[selIdx];
+          const labelSet = new Set([0, peakIdx, coords.length - 1]);
           const polyPts = coords.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
-          const areaPts = coords[0].x.toFixed(1) + ',' + (padT + plotH) + ' ' + polyPts + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + (padT + plotH);
-
-          const labelIndices = new Set([0, peakIdx, coords.length - 1]);
 
           lineSvg =
             '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
-              '<defs>' +
-                '<linearGradient id="e1Grad" x1="0" y1="0" x2="0" y2="1">' +
-                  '<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32" />' +
-                  '<stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />' +
-                '</linearGradient>' +
-              '</defs>' +
               yTicks.map(t => (
-                '<line x1="' + padL + '" y1="' + t.y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + t.y.toFixed(1) + '" stroke="#243242" stroke-width="1" stroke-dasharray="3,3" />' +
-                '<text x="' + (padL - 5) + '" y="' + (t.y + 3).toFixed(1) + '" fill="#9ca3af" font-size="8.5" text-anchor="end">' + t.val + 'kg</text>'
+                '<line x1="' + padL + '" y1="' + t.y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + t.y.toFixed(1) + '" stroke="#263554" stroke-width="1" stroke-dasharray="3,3" />' +
+                '<text x="' + (padL - 5) + '" y="' + (t.y + 3).toFixed(1) + '" fill="#94a3b8" font-size="8.5" text-anchor="end">' + t.val + 'kg</text>'
               )).join('') +
-              (selCoord ? '<line x1="' + selCoord.x.toFixed(1) + '" y1="' + padT + '" x2="' + selCoord.x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#fcd34d" stroke-width="1" stroke-dasharray="3,2" opacity="0.7" />' : '') +
-              (coords.length > 1 ? '<polygon points="' + areaPts + '" fill="url(#e1Grad)" />' : '') +
-              (coords.length > 1 ? '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '" />' : '') +
-              coords.map(c => {
-                const showVal = labelIndices.has(c.idx) || c.idx === selIdx;
-                return (
-                  '<g style="cursor:pointer;" data-chart-pt="' + c.idx + '">' +
-                    '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="10" fill="transparent" />' +
-                    '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (c.idx === selIdx ? 5.5 : 4) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#10b981') + '" stroke="#0b1117" stroke-width="1.5" />' +
-                    (showVal ? '<text x="' + c.x.toFixed(1) + '" y="' + Math.max(10, c.y - 8).toFixed(1) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#e5e7eb') + '" font-size="8.5" font-weight="700" text-anchor="middle">' + c.e1rm + 'kg</text>' : '') +
-                    '<text x="' + c.x.toFixed(1) + '" y="' + (H - 6) + '" fill="#9ca3af" font-size="8.5" text-anchor="middle">' + c.date + '</text>' +
-                  '</g>'
-                );
-              }).join('') +
+              (selCoord ? '<line x1="' + selCoord.x.toFixed(1) + '" y1="' + padT + '" x2="' + selCoord.x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#fcd34d" stroke-width="1" stroke-dasharray="3,2" />' : '') +
+              (coords.length > 1 ? '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="' + polyPts + '" />' : '') +
+              coords.map(c => (
+                '<g style="cursor:pointer;" data-chart-pt="' + c.idx + '">' +
+                  '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="10" fill="transparent" />' +
+                  '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (c.idx === selIdx ? 5.5 : 4) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#10b981') + '" stroke="#0b1120" stroke-width="1.5" />' +
+                  ((labelSet.has(c.idx) || c.idx === selIdx) ? '<text x="' + c.x.toFixed(1) + '" y="' + Math.max(10, c.y - 8).toFixed(1) + '" fill="' + (c.idx === selIdx ? '#fcd34d' : '#f3f4f6') + '" font-size="8.5" font-weight="700" text-anchor="middle">' + c.e1rm + 'kg</text>' : '') +
+                  '<text x="' + c.x.toFixed(1) + '" y="' + (H - 6) + '" fill="#94a3b8" font-size="8.5" text-anchor="middle">' + c.date + '</text>' +
+                '</g>'
+              )).join('') +
             '</svg>';
         }
 
-        // 2. Session Tonnage & Duration Bars
-        const sessionMap = new Map();
-        activeHist.forEach(h => {
-          const key = h.date + '|' + h.split;
-          if (!sessionMap.has(key)) {
-            sessionMap.set(key, {
-              date: h.date,
-              split: h.split,
-              ton: 0,
-              dur: h.durationMins || null
-            });
-          }
-          const entry = sessionMap.get(key);
-          const effW = h.weight > 0 ? h.weight : 15;
-          entry.ton += h.reps.reduce((a, r) => a + effW * r, 0);
+        const inspected = points[selIdx];
+        const delta = (inspected && points.length > 1) ? Math.round((inspected.e1rm - points[0].e1rm) * 10) / 10 : 0;
+
+        // Session Tonnage & Duration
+        const sMap = new Map();
+        homeHist.forEach(h => {
+          const k = h.date + '|' + h.split;
+          if (!sMap.has(k)) sMap.set(k, { date: h.date, ton: 0, dur: h.durationMins || null });
+          const entry = sMap.get(k);
+          entry.ton += h.reps.reduce((a, r) => a + (h.weight > 0 ? h.weight : 15) * r, 0);
           if (h.durationMins) entry.dur = h.durationMins;
         });
+        const sessions = Array.from(sMap.values()).sort((a, b) => a.date.localeCompare(b.date)).slice(-6);
+        const durArr = sessions.filter(s => s.dur);
+        const avgDur = durArr.length ? Math.round(durArr.reduce((a, b) => a + b.dur, 0) / durArr.length) : 45;
+        const maxTon = Math.max(...sessions.map(s => s.ton), 500);
+        const colW = sessions.length ? (284 / sessions.length) : 40;
+        const volSvg =
+          '<svg viewBox="0 0 320 135" style="width:100%;height:auto;display:block;">' +
+            '<line x1="18" y1="111" x2="302" y2="111" stroke="#263554" stroke-width="1" />' +
+            sessions.map((b, i) => {
+              const bh = Math.max(10, (b.ton / maxTon) * 86);
+              const cx = 18 + colW * i + colW / 2;
+              const y = 111 - bh;
+              return (
+                '<rect x="' + (cx - 12) + '" y="' + y + '" width="24" height="' + bh + '" rx="4" fill="#10b981" opacity="0.88" />' +
+                '<text x="' + cx + '" y="' + (y - 4) + '" fill="#fcd34d" font-size="8.5" font-weight="700" text-anchor="middle">' + (b.dur ? b.dur + 'm' : '') + '</text>' +
+                '<text x="' + cx + '" y="127" fill="#94a3b8" font-size="8.5" text-anchor="middle">' + b.date.slice(5) + '</text>'
+              );
+            }).join('') +
+          '</svg>';
 
-        const sessions = Array.from(sessionMap.values()).sort((a, b) => a.date.localeCompare(b.date)).slice(-6);
-        const durSamples = sessions.filter(s => s.dur);
-        const avgDur = durSamples.length
-          ? Math.round(durSamples.reduce((a, b) => a + b.dur, 0) / durSamples.length)
-          : 42;
-
-        let volSvg = '';
-        if (sessions.length > 0) {
-          const W = 320, H = 135, padX = 18, padY = 24;
-          const maxTon = Math.max(...sessions.map(b => b.ton), 500);
-          const colW = (W - padX * 2) / sessions.length;
-          const barW = Math.min(28, colW * 0.58);
-
-          volSvg =
-            '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
-              '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#243242" stroke-width="1" />' +
-              sessions.map((b, i) => {
-                const bh = Math.max(10, (b.ton / maxTon) * (H - padY * 2));
-                const cx = padX + colW * i + colW / 2;
-                const y = H - padY - bh;
-                const topLabel = b.dur ? b.dur + 'm' : (Math.round(b.ton / 100) / 10) + 't';
-                return (
-                  '<rect x="' + (cx - barW / 2) + '" y="' + y + '" width="' + barW + '" height="' + bh + '" rx="4" fill="#10b981" opacity="0.85" />' +
-                  '<text x="' + cx + '" y="' + (y - 4) + '" fill="#fcd34d" font-size="8.5" font-weight="700" text-anchor="middle">' + topLabel + '</text>' +
-                  '<text x="' + cx + '" y="' + (H - 6) + '" fill="#9ca3af" font-size="8.5" text-anchor="middle">' + b.date.slice(5) + '</text>'
-                );
-              }).join('') +
-            '</svg>';
-        }
-
-        // 3. Weekly Working Sets (Target: 6-12) anchored to latest logged session
-        const muscleCounts = {
-          'Chest': 0,
-          'Back': 0,
-          'Quads': 0,
-          'Hamstrings & Glutes': 0,
-          'Shoulders': 0,
-          'Arms': 0
-        };
-
-        const latestDateStr = sessions.length ? sessions[sessions.length - 1].date : new Date().toISOString().slice(0, 10);
-        const anchorMs = new Date(latestDateStr + 'T12:00:00Z').getTime();
-        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-
-        activeHist.forEach(h => {
-          const itemMs = new Date(h.date + 'T12:00:00Z').getTime();
-          if (anchorMs - itemMs < 0 || anchorMs - itemMs > sevenDaysMs) return;
-
-          const weights = MUSCLE_WEIGHTS[h.exercise];
-          if (!weights) return;
-          const setCount = h.reps.length;
-
-          Object.entries(weights).forEach(([mg, factor]) => {
-            if (muscleCounts[mg] !== undefined) {
-              muscleCounts[mg] += setCount * factor;
-            }
+        // Weekly Working Sets (Target 6-12)
+        const muscleCounts = { 'Chest': 0, 'Back': 0, 'Quads': 0, 'Hamstrings & Glutes': 0, 'Shoulders': 0, 'Arms': 0 };
+        const latestStr = sessions.length ? sessions[sessions.length - 1].date : getLocalDateString();
+        const anchorMs = new Date(latestStr + 'T12:00:00').getTime();
+        homeHist.forEach(h => {
+          const itemMs = new Date(h.date + 'T12:00:00').getTime();
+          if (anchorMs - itemMs < 0 || anchorMs - itemMs > 7 * 86400000) return;
+          const mw = MUSCLE_WEIGHTS[h.exercise];
+          if (!mw) return;
+          Object.entries(mw).forEach(([mg, f]) => {
+            if (muscleCounts[mg] !== undefined) muscleCounts[mg] += h.reps.length * f;
           });
         });
 
-        const inspected = points[selIdx];
-        const deltaStart = (inspected && points.length > 1)
-          ? Math.round((inspected.e1rm - points[0].e1rm) * 10) / 10
-          : 0;
-        const deltaStr = points.length > 1
-          ? ' (' + (deltaStart >= 0 ? '+' : '') + deltaStart + ' kg vs start)'
-          : '';
-
         return (
           '<div class="card">' +
-            '<div class="chart-header">' +
-              '<h3 class="chart-title">Estimated 1RM (e1RM)</h3>' +
-              '<span class="pr-badge">🏆 PR: ' + prVal + ' kg</span>' +
-            '</div>' +
+            '<div class="chart-header"><h3 class="chart-title">Estimated 1RM (e1RM)</h3><span class="pr-badge">🏆 PR: ' + prVal + ' kg</span></div>' +
             '<select class="dark-select" id="chart-ex-select">' +
-              exList.map(name => '<option value="' + name + '"' + (name === state.selectedChartEx ? ' selected' : '') + '>' + name + '</option>').join('') +
+              exList.map(n => '<option value="' + n + '"' + (n === state.selectedChartEx ? ' selected' : '') + '>' + n + '</option>').join('') +
             '</select>' +
             '<div class="svg-wrap">' + lineSvg + '</div>' +
-            (inspected ? (
-              '<div class="point-inspector">' +
-                '<span><strong>' + inspected.date + '</strong> • ' + inspected.setText + '</span>' +
-                '<span><strong>' + inspected.e1rm + ' kg</strong>' + deltaStr + '</span>' +
-              '</div>'
-            ) : '') +
+            (inspected ? '<div class="point-inspector"><span><strong>' + inspected.date + '</strong> • ' + inspected.setText + '</span><span><strong>' + inspected.e1rm + ' kg</strong> (' + (delta >= 0 ? '+' : '') + delta + ' kg)</span></div>' : '') +
           '</div>' +
           '<div class="card">' +
-            '<div class="chart-header">' +
-              '<h3 class="chart-title">Session Tonnage &amp; Duration</h3>' +
-              '<span class="pr-badge" style="background:var(--emerald-dim);border-color:var(--emerald-border);color:#6ee7b7;">Avg: ' + avgDur + ' min</span>' +
-            '</div>' +
+            '<div class="chart-header"><h3 class="chart-title">Session Tonnage &amp; Duration</h3><span class="pr-badge" style="background:var(--emerald-dim);border-color:var(--emerald-border);color:#6ee7b7;">Avg: ' + avgDur + ' min</span></div>' +
             '<div class="svg-wrap">' + volSvg + '</div>' +
           '</div>' +
           '<div class="card">' +
-            '<div class="chart-header">' +
-              '<h3 class="chart-title">Weekly Working Sets (Target: 6–12)</h3>' +
-              '<span style="font-size:10px;color:var(--muted);">7d ending ' + latestDateStr.slice(5) + '</span>' +
-            '</div>' +
-            Object.entries(muscleCounts).map(([mg, rawCount]) => {
-              const count = Math.round(rawCount * 10) / 10;
-              const pct = Math.min(100, Math.round((count / 12) * 100));
+            '<div class="chart-header"><h3 class="chart-title">Weekly Working Sets (Target: 6–12)</h3><span style="font-size:10px;color:var(--muted);">7d ending ' + latestStr.slice(5) + '</span></div>' +
+            Object.entries(muscleCounts).map(([mg, raw]) => {
+              const c = Math.round(raw * 10) / 10;
               return (
                 '<div class="muscle-row">' +
-                  '<div class="muscle-top">' +
-                    '<span>' + mg + '</span>' +
-                    '<span style="color:' + (count >= 6 ? '#6ee7b7' : '#fcd34d') + ';">' + count + ' / 12 sets</span>' +
-                  '</div>' +
-                  '<div class="bar-track">' +
-                    '<div class="bar-fill" style="width:' + pct + '%;"></div>' +
-                  '</div>' +
+                  '<div class="muscle-top"><span>' + mg + '</span><span style="color:' + (c >= 6 ? '#6ee7b7' : '#fcd34d') + ';">' + c + ' / 12 sets</span></div>' +
+                  '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.round((c / 12) * 100)) + '%;"></div></div>' +
                 '</div>'
               );
             }).join('') +
@@ -2930,87 +1776,49 @@
       }
 
       function renderHistoryView() {
-        const sessionGroups = new Map();
+        const groups = new Map();
         state.history.forEach(item => {
-          const key = item.date + '|' + item.split;
-          if (!sessionGroups.has(key)) {
-            sessionGroups.set(key, {
-              key,
-              date: item.date,
-              split: item.split,
-              startTime: item.startTime || null,
-              endTime: item.endTime || null,
-              durationMins: item.durationMins || null,
-              items: []
-            });
+          const k = item.date + '|' + item.split;
+          if (!groups.has(k)) {
+            groups.set(k, { date: item.date, split: item.split, durationMins: item.durationMins || null, mode: item.mode || 'home', items: [] });
           }
-          const grp = sessionGroups.get(key);
-          grp.items.push(item);
-          if (item.durationMins) grp.durationMins = item.durationMins;
-          if (item.startTime) grp.startTime = item.startTime;
-          if (item.endTime) grp.endTime = item.endTime;
+          groups.get(k).items.push(item);
         });
+        const sorted = Array.from(groups.values()).sort((a, b) => b.date.localeCompare(a.date));
 
-        const sortedSessions = Array.from(sessionGroups.values()).sort((a, b) => b.date.localeCompare(a.date));
-
-        const logsHtml = sortedSessions.length === 0
-          ? '<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">No workouts saved yet.</div>'
-          : sortedSessions.map(sess => {
-              const timeMeta = sess.startTime && sess.endTime ? sess.startTime + '–' + sess.endTime + ' • ' : '';
-              const durBadge = sess.durationMins
-                ? '<span class="dur-badge">⏱ ' + timeMeta + sess.durationMins + ' min</span>'
-                : '';
-              return (
-                '<div class="hist-card">' +
-                  '<div class="hist-top">' +
-                    '<div class="hist-date">' + sess.date + ' • ' + sess.split + '</div>' +
-                    '<div style="display:flex;align-items:center;gap:6px;">' +
-                      durBadge +
-                      '<button type="button" class="mini-btn" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;" data-del-date="' + sess.date + '" data-del-split="' + sess.split + '">✕</button>' +
-                    '</div>' +
-                  '</div>' +
-                  sess.items.map(it => (
-                    '<div class="hist-line">' +
-                      '<span>' + it.exercise + '</span>' +
-                      '<strong style="white-space:nowrap;">' + it.weight + 'kg × [' + it.reps.join(', ') + ']</strong>' +
-                    '</div>'
-                  )).join('') +
-                '</div>'
-              );
-            }).join('');
+        const listHtml = sorted.map(s => (
+          '<div class="hist-card">' +
+            '<div class="hist-top">' +
+              '<div class="hist-date">' + s.date + ' • ' + s.split + (s.mode === 'travel' ? '<span class="mode-badge">BAND</span>' : '') + '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                (s.durationMins ? '<span class="dur-badge">⏱ ' + s.durationMins + 'm</span>' : '') +
+                '<button type="button" class="mini-btn" style="color:#fca5a5;" data-del-date="' + s.date + '" data-del-split="' + s.split + '">✕</button>' +
+              '</div>' +
+            '</div>' +
+            s.items.map(it => '<div class="hist-line"><span>' + it.exercise + '</span><strong>' + it.weight + 'kg × [' + it.reps.join(', ') + ']</strong></div>').join('') +
+          '</div>'
+        )).join('');
 
         return (
           '<div class="card">' +
             '<div class="chart-header">' +
               '<h3 class="chart-title">Quick Share &amp; CSV Export</h3>' +
               '<div class="seg-group">' +
-                ['4W', '12W', 'All'].map(r => (
-                  '<button type="button" class="seg-btn ' + (state.summaryRange === r ? 'active' : '') + '" data-summary-range="' + r + '">' + r + '</button>'
-                )).join('') +
+                ['4W', '12W', 'All'].map(r => '<button type="button" class="seg-btn ' + (state.summaryRange === r ? 'active' : '') + '" data-summary-range="' + r + '">' + r + '</button>').join('') +
               '</div>' +
             '</div>' +
-            '<p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">' +
-              'Copy a compact mobile-friendly summary for coaching check-ins, or export a flat CSV for Excel / deep longitudinal analysis.' +
-            '</p>' +
             '<div class="alt-btns">' +
-              '<button type="button" class="btn-solid" style="background:var(--blue);color:#ffffff;" data-action="copy-summary">Copy Summary (' + state.summaryRange + ')</button>' +
+              '<button type="button" class="btn-solid" style="background:var(--blue);color:#fff;" data-action="copy-summary">Copy Summary (' + state.summaryRange + ')</button>' +
               '<button type="button" class="btn-outline" data-action="export-csv">Export CSV</button>' +
             '</div>' +
           '</div>' +
-          logsHtml +
+          listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup, Restore &amp; Routine Tools</h3>' +
-            '<p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">' +
-              'Schema-safe importer supports v9 (<code>routine</code> + <code>history</code>), v10+ (<code>workouts</code> + <code>history</code>), and raw log arrays without ever wiping your workout splits.' +
-            '</p>' +
-            '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON to populate, or paste v9/v10 backup JSON here..."></textarea>' +
-            '<div class="alt-btns" style="margin-bottom:8px;">' +
-              '<button type="button" class="btn-outline" data-action="export-json">Export &amp; Copy JSON</button>' +
-              '<button type="button" class="btn-solid" data-action="import-json">Import JSON</button>' +
-            '</div>' +
+            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.6)</h3>' +
+            '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
             '<div class="alt-btns">' +
-              '<button type="button" class="btn-outline" style="border-color:var(--amber-border);color:#fcd34d;" data-action="restore-routines">Restore Default Routine</button>' +
-              '<button type="button" class="btn-danger" data-action="reset-all">Reset All Data</button>' +
+              '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
+              '<button type="button" class="btn-solid" data-action="import-json">Import JSON</button>' +
             '</div>' +
           '</div>'
         );
@@ -3018,392 +1826,200 @@
 
       function copyProgressSummary() {
         const range = state.summaryRange || '4W';
-        const sortedAll = state.history.slice().sort((a, b) => a.date.localeCompare(b.date));
-        if (sortedAll.length === 0) {
-          showToast('No logged history yet');
-          return;
-        }
-        const latestMs = new Date(sortedAll[sortedAll.length - 1].date + 'T12:00:00Z').getTime();
-        const cutoffDays = range === '4W' ? 28 : (range === '12W' ? 84 : 99999);
-        const filtered = sortedAll.filter(h => {
-          const itemMs = new Date(h.date + 'T12:00:00Z').getTime();
-          return (latestMs - itemMs) <= cutoffDays * 24 * 60 * 60 * 1000;
-        });
-
+        const sorted = state.history.slice().sort((a, b) => a.date.localeCompare(b.date));
+        if (!sorted.length) return showToast('No history yet');
+        const latestMs = new Date(sorted[sorted.length - 1].date + 'T12:00:00').getTime();
+        const cutoff = range === '4W' ? 28 : (range === '12W' ? 84 : 99999);
+        const filtered = sorted.filter(h => (latestMs - new Date(h.date + 'T12:00:00').getTime()) <= cutoff * 86400000);
         const byEx = new Map();
-        const sessionSet = new Set();
+        const sess = new Set();
         filtered.forEach(h => {
-          sessionSet.add(h.date + '|' + h.split);
+          sess.add(h.date + '|' + h.split);
           if (!byEx.has(h.exercise)) byEx.set(h.exercise, []);
           byEx.get(h.exercise).push(h);
         });
-
-        const lines = [];
-        const startLabel = formatShortDate(filtered[0].date);
-        const endLabel = formatShortDate(filtered[filtered.length - 1].date);
-        lines.push('Period: ' + range + ' (' + startLabel + ' – ' + endLabel + ') | Sessions: ' + sessionSet.size);
-
+        const lines = ['**Period:** ' + range + ' (' + formatShortDate(filtered[0].date) + ' – ' + formatShortDate(filtered[filtered.length - 1].date) + ') | **Sessions:** ' + sess.size];
         byEx.forEach((arr, name) => {
-          const e1 = h => {
-            const best = Math.max(...h.reps);
-            return h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
-          };
-          const first = arr[0];
-          const last = arr[arr.length - 1];
-          const peakVal = Math.max(...arr.map(e1));
-          const delta = Math.round((e1(last) - e1(first)) * 10) / 10;
-          if (range === '4W') {
-            lines.push('- ' + name + ': ' + first.weight + 'kg [' + first.reps.join(',') + '] → ' + last.weight + 'kg [' + last.reps.join(',') + '] (e1RM ' + e1(last) + 'kg, ' + (delta >= 0 ? '+' : '') + delta + 'kg)');
-          } else {
-            lines.push('- ' + name + ' (' + arr.length + '×): ' + e1(first) + ' → Peak ' + peakVal + ' → ' + e1(last) + 'kg (' + (delta >= 0 ? '+' : '') + delta + 'kg)');
-          }
+          const e1 = h => Math.round((h.weight > 0 ? h.weight * (1 + Math.max(...h.reps) / 30) : Math.max(...h.reps)) * 10) / 10;
+          const first = e1(arr[0]), last = e1(arr[arr.length - 1]), peak = Math.max(...arr.map(e1));
+          lines.push('- **' + name + ':** ' + first + ' → Peak ' + peak + ' → ' + last + ' kg');
         });
-
-        const text = lines.join('\n');
         const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
+        ta.value = lines.join('\n');
         document.body.appendChild(ta);
         ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Copied ' + range + ' summary to clipboard!');
-        } catch (e) {
-          showToast('Could not copy automatically');
-        }
+        try { document.execCommand('copy'); showToast('Copied ' + range + ' summary!'); } catch (e) {}
         document.body.removeChild(ta);
       }
 
       function exportCsv() {
         const header = 'date,split,exercise,weight_kg,reps,e1rm,duration_mins';
-        const rows = state.history
-          .slice()
-          .sort((a, b) => a.date.localeCompare(b.date))
-          .map(h => {
-            const best = Math.max(...h.reps);
-            const e1 = h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
-            const esc = s => '"' + String(s || '').replace(/"/g, '""') + '"';
-            return [
-              h.date,
-              esc(h.split),
-              esc(h.exercise),
-              h.weight,
-              esc(h.reps.join(' ')),
-              e1,
-              h.durationMins || ''
-            ].join(',');
-          });
-
-        const csvContent = [header].concat(rows).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const rows = state.history.slice().sort((a, b) => a.date.localeCompare(b.date)).map(h => {
+          const e1 = h.weight > 0 ? Math.round(h.weight * (1 + Math.max(...h.reps) / 30) * 10) / 10 : Math.max(...h.reps);
+          const esc = s => '"' + String(s || '').replace(/"/g, '""') + '"';
+          return [h.date, esc(h.split), esc(h.exercise), h.weight, esc(h.reps.join(' ')), e1, h.durationMins || ''].join(',');
+        });
+        const blob = new Blob([[header].concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_5.csv';
+        a.download = 'hypertrophy_history_v10_6.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported CSV (' + rows.length + ' rows)!');
-      }
-
-      function exportJson() {
-        const box = document.getElementById('json-io-box');
-        if (!box) return;
-        const payload = JSON.stringify({
-          version: '10.5',
-          gym: state.gym,
-          workouts: state.workouts,
-          history: state.history
-        }, null, 2);
-        box.value = payload;
-        box.select();
-        try {
-          document.execCommand('copy');
-          showToast('Backup JSON copied to clipboard!');
-        } catch (e) {
-          showToast('Backup JSON generated below');
-        }
-      }
-
-      function importJson() {
-        const box = document.getElementById('json-io-box');
-        const rawText = box ? (box.value || '').trim() : '';
-        if (!rawText) {
-          showToast('Paste JSON into the box first');
-          return;
-        }
-        try {
-          const parsed = JSON.parse(rawText);
-
-          if (Array.isArray(parsed)) {
-            const incoming = normalizeHistoryEntries(parsed);
-            state.history = mergeHistory(state.history, incoming);
-          } else if (parsed && typeof parsed === 'object') {
-            if (parsed.gym) {
-              state.gym = normalizeGym(parsed.gym);
-            }
-
-            const candidate = parsed.workouts || parsed.routine;
-            if (candidate && ((Array.isArray(candidate) && candidate.length > 0) || Object.keys(candidate).length > 0)) {
-              state.workouts = normalizeWorkouts(candidate);
-            } else if (!state.workouts || Object.keys(state.workouts).length === 0) {
-              state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-            }
-
-            const incomingHist = normalizeHistoryEntries(parsed.history || parsed.logs || []);
-            if (incomingHist.length > 0) {
-              state.history = mergeHistory(state.history, incomingHist);
-            }
-          }
-
-          if (!state.workouts[state.activeSplit] || state.workouts[state.activeSplit].length === 0) {
-            state.activeSplit = 'Upper A (Mon)';
-          }
-          state.activeSession = {};
-          saveState();
-          showToast('Imported cleanly (' + state.history.length + ' total log entries)!');
-          render();
-        } catch (e) {
-          showToast('Invalid JSON format: ' + e.message);
-        }
+        showToast('Exported hypertrophy_history_v10_6.csv');
       }
 
       function render() {
-        try {
-          const container = document.getElementById('app-content');
-          if (!container) return;
-
-          document.querySelectorAll('.main-tab').forEach(b => {
-            b.classList.toggle('active', b.dataset.tab === state.activeTab);
-          });
-
-          if (state.activeTab === 'workout') {
-            container.innerHTML = renderWorkoutView();
-          } else if (state.activeTab === 'progress') {
-            container.innerHTML = renderProgressView();
-          } else {
-            container.innerHTML = renderHistoryView();
-          }
-        } catch (err) {
-          showError('Render error: ' + err.message);
-        }
+        document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+        const el = document.getElementById('app-content');
+        if (!el) return;
+        if (state.activeTab === 'workout') el.innerHTML = renderWorkoutView();
+        else if (state.activeTab === 'progress') el.innerHTML = renderProgressView();
+        else el.innerHTML = renderHistoryView();
       }
 
-      // ---------- Global Event Delegation (Mobile & Desktop Responsive) ----------
       function bindEvents() {
-        document.addEventListener('click', function (e) {
-          const target = e.target;
-          if (!target || !(target instanceof Element)) return;
-
-          // Backdrop click to close modal
-          if (target.classList.contains('backdrop') && target.dataset.closeModal) {
-            closeModalById(target.dataset.closeModal);
+        document.addEventListener('click', e => {
+          const t = e.target;
+          if (!(t instanceof Element)) return;
+          if (t.classList.contains('backdrop') && t.dataset.closeModal) {
+            document.getElementById(t.dataset.closeModal).classList.remove('open');
             return;
           }
-
-          const btn = target.closest('button, [data-chart-pt]');
+          const btn = t.closest('button, [data-chart-pt]');
           if (!btn) return;
-
-          // Close modal buttons
-          if (btn.dataset.closeModal) {
-            closeModalById(btn.dataset.closeModal);
-            return;
-          }
-
-          // Main Navigation Tabs
-          if (btn.dataset.tab) {
-            switchTab(btn.dataset.tab);
-            return;
-          }
-
-          // Split Selector
+          if (btn.dataset.closeModal) return document.getElementById(btn.dataset.closeModal).classList.remove('open');
+          if (btn.dataset.tab) { state.activeTab = btn.dataset.tab; saveState(); return render(); }
+          if (btn.dataset.mode) { state.workoutMode = btn.dataset.mode; saveState(); return render(); }
           if (btn.dataset.split) {
-            selectSplit(btn.dataset.split);
-            return;
-          }
-
-          // Rest Timer Presets
-          if (btn.dataset.rest) {
-            startRest(parseInt(btn.dataset.rest, 10));
-            return;
-          }
-
-          // Stepper +/- Buttons
-          if (btn.dataset.stepEx) {
-            adjustSet(
-              btn.dataset.stepEx,
-              parseInt(btn.dataset.stepIdx, 10),
-              btn.dataset.stepField,
-              parseFloat(btn.dataset.stepDelta)
-            );
-            return;
-          }
-
-          // Done Checkmark Toggle
-          if (btn.dataset.doneEx) {
-            toggleDone(btn.dataset.doneEx, parseInt(btn.dataset.doneIdx, 10));
-            return;
-          }
-
-          // Cycle Bar Pill
-          if (btn.dataset.cycleBar) {
-            cycleBar(btn.dataset.cycleBar);
-            return;
-          }
-
-          // Open Swap Drawer
-          if (btn.dataset.openSwap) {
-            openSwapModal(btn.dataset.openSwap);
-            return;
-          }
-
-          // Apply Swap Option
-          if (btn.dataset.swapIdx !== undefined) {
-            applySwap(parseInt(btn.dataset.swapIdx, 10), btn.dataset.swapPerm === '1');
-            return;
-          }
-
-          // Stall Plateau Actions
-          if (btn.dataset.stallEx) {
-            applyStallAction(btn.dataset.stallEx, btn.dataset.stallAct);
-            return;
-          }
-
-          // Chart Point Inspector
-          if (btn.dataset.chartPt !== undefined) {
-            state.selectedPointIdx = parseInt(btn.dataset.chartPt, 10);
-            render();
-            return;
-          }
-
-          // Summary Range Toggle
-          if (btn.dataset.summaryRange) {
-            state.summaryRange = btn.dataset.summaryRange;
+            if (state.workoutMode === 'travel') state.activeTravelSplit = btn.dataset.split;
+            else state.activeSplit = btn.dataset.split;
             saveState();
-            render();
-            return;
+            return render();
           }
+          if (btn.dataset.rest) return startRest(parseInt(btn.dataset.rest, 10));
+          if (btn.dataset.summaryRange) { state.summaryRange = btn.dataset.summaryRange; saveState(); return render(); }
+          if (btn.dataset.chartPt !== undefined) { state.selectedPointIdx = parseInt(btn.dataset.chartPt, 10); return render(); }
 
-          // Delete History Session Group
+          if (btn.dataset.stepEx) {
+            const draft = state.activeSession[btn.dataset.stepEx];
+            const s = draft && draft.sets[parseInt(btn.dataset.stepIdx, 10)];
+            if (!s) return;
+            const delta = parseFloat(btn.dataset.stepDelta);
+            if (btn.dataset.stepField === 'weight') s.weight = Math.max(0, Math.round((s.weight + delta) * 100) / 100);
+            else s.reps = Math.max(0, s.reps + delta);
+            saveState();
+            return render();
+          }
+          if (btn.dataset.doneEx) {
+            const draft = state.activeSession[btn.dataset.doneEx];
+            const s = draft && draft.sets[parseInt(btn.dataset.doneIdx, 10)];
+            if (!s) return;
+            s.done = !s.done;
+            if (s.done) {
+              if (!state.sessionStartTs) { state.sessionStartTs = Date.now(); updateSessionClockUI(); }
+              startRest(state.workoutMode === 'travel' ? 60 : 120);
+            }
+            saveState();
+            return render();
+          }
           if (btn.dataset.delDate && btn.dataset.delSplit) {
-            const delDate = btn.dataset.delDate;
-            const delSplit = btn.dataset.delSplit;
-            openConfirmModal(
-              'Delete Session?',
-              'Remove ' + delSplit + ' logged on ' + delDate + '?',
-              function () {
-                state.history = state.history.filter(h => !(h.date === delDate && h.split === delSplit));
-                saveState();
-                showToast('Session removed');
-                render();
-              }
-            );
+            const dd = btn.dataset.delDate, ds = btn.dataset.delSplit;
+            document.getElementById('confirm-modal-title').textContent = 'Delete Session?';
+            document.getElementById('confirm-modal-msg').textContent = 'Remove ' + ds + ' logged on ' + dd + '?';
+            pendingConfirmCallback = () => {
+              state.history = state.history.filter(h => !(h.date === dd && h.split === ds));
+              saveState();
+              showToast('Session removed');
+              render();
+            };
+            document.getElementById('confirm-backdrop').classList.add('open');
             return;
           }
-
-          // Confirm Modal OK
           if (btn.id === 'confirm-modal-ok') {
-            const cb = pendingConfirmCallback;
-            pendingConfirmCallback = null;
-            closeModalById('confirm-backdrop');
-            if (typeof cb === 'function') cb();
+            document.getElementById('confirm-backdrop').classList.remove('open');
+            if (pendingConfirmCallback) { const cb = pendingConfirmCallback; pendingConfirmCallback = null; cb(); }
             return;
           }
 
-          // Named Actions
           switch (btn.dataset.action) {
-            case 'open-clock':
-              openSessionTimeModal();
+            case 'stop-rest': stopRest(); break;
+            case 'finish-session': finishSession(); break;
+            case 'copy-summary': copyProgressSummary(); break;
+            case 'export-csv': exportCsv(); break;
+            case 'open-plates': {
+              const g = document.getElementById('plate-inv-grid');
+              g.innerHTML = ['20', '10', '5', '2.5', '1.25', '0.5'].map(d => '<div class="inv-item"><span>' + d + ' kg</span><input type="number" min="0" step="2" id="inv-p-' + d + '" value="' + (state.gym.plates[d] || 0) + '" /></div>').join('');
+              document.getElementById('plates-backdrop').classList.add('open');
               break;
-            case 'start-clock':
-              startSessionClockNow();
-              closeModalById('clock-backdrop');
-              break;
-            case 'clear-clock':
-              clearSessionClock();
-              closeModalById('clock-backdrop');
-              break;
-            case 'toggle-readiness':
-              toggleReadiness();
-              break;
-            case 'open-plates':
-              openPlatesModal();
-              break;
+            }
             case 'save-plates':
-              savePlateInventory();
+              ['20', '10', '5', '2.5', '1.25', '0.5'].forEach(d => {
+                const v = parseInt(document.getElementById('inv-p-' + d).value, 10);
+                state.gym.plates[d] = isNaN(v) ? 0 : Math.max(0, v);
+              });
+              saveState();
+              document.getElementById('plates-backdrop').classList.remove('open');
+              showToast('Plates saved!');
+              render();
               break;
-            case 'stop-rest':
-              stopRest();
+            case 'open-clock':
+              document.getElementById('clock-modal-desc').textContent = state.sessionStartTs ? 'Timer running.' : 'Starts automatically on your first completed set.';
+              document.getElementById('clock-backdrop').classList.add('open');
               break;
-            case 'finish-session':
-              finishSession();
+            case 'start-clock': state.sessionStartTs = Date.now(); saveState(); updateSessionClockUI(); document.getElementById('clock-backdrop').classList.remove('open'); break;
+            case 'clear-clock': state.sessionStartTs = null; saveState(); updateSessionClockUI(); document.getElementById('clock-backdrop').classList.remove('open'); break;
+            case 'toggle-readiness':
+              state.readiness = state.readiness === 'normal' ? 'deload' : 'normal';
+              const rb = document.getElementById('readiness-btn');
+              rb.textContent = state.readiness === 'normal' ? 'Normal (Push)' : 'Deload (-50% Sets)';
+              rb.className = 'pill-btn ' + (state.readiness === 'normal' ? 'active-emerald' : 'active-amber');
+              state.activeSession = {};
+              saveState();
+              render();
               break;
-            case 'copy-summary':
-              copyProgressSummary();
+            case 'export-json': {
+              const box = document.getElementById('json-io-box');
+              box.value = JSON.stringify({ version: APP_VERSION, gym: state.gym, workouts: state.workouts, history: state.history }, null, 2);
+              box.select();
+              try { document.execCommand('copy'); showToast('Backup JSON copied!'); } catch (err) {}
               break;
-            case 'export-csv':
-              exportCsv();
-              break;
-            case 'export-json':
-              exportJson();
-              break;
-            case 'import-json':
-              importJson();
-              break;
-            case 'restore-routines':
-              openConfirmModal(
-                'Restore Default 4-Split Routine?',
-                'This resets Upper A, Lower A, Upper B, and Lower B to the v10.5 routine while keeping 100% of your logged workout history.',
-                function () {
-                  state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-                  state.activeSession = {};
-                  if (!state.workouts[state.activeSplit]) state.activeSplit = 'Upper A (Mon)';
-                  saveState();
-                  showToast('Default 4-split routine restored!');
-                  render();
+            }
+            case 'import-json': {
+              try {
+                const parsed = JSON.parse(document.getElementById('json-io-box').value);
+                if (parsed.history) {
+                  state.history = mergeHistory(state.history, remapLegAttachmentHistory(parsed.history));
                 }
-              );
+                if (parsed.workouts) state.workouts = remapTemplateExercises(parsed.workouts);
+                if (parsed.gym) state.gym = parsed.gym;
+                saveState();
+                showToast('Imported cleanly!');
+                render();
+              } catch (err) {
+                showToast('Invalid JSON');
+              }
               break;
-            case 'reset-all':
-              openConfirmModal(
-                'Reset All Data?',
-                'This clears local modifications and restores the default v10.5 routine and pre-baked baseline logs.',
-                function () {
-                  localStorage.removeItem(STORAGE_KEY);
-                  state.gym = JSON.parse(JSON.stringify(DEFAULT_GYM));
-                  state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-                  state.history = JSON.parse(JSON.stringify(PREBAKED_HISTORY));
-                  state.activeSession = {};
-                  state.sessionStartTs = null;
-                  state.activeSplit = 'Upper A (Mon)';
-                  saveState();
-                  showToast('All data reset to v10.5 baseline');
-                  render();
-                }
-              );
-              break;
+            }
           }
         });
 
-        // Direct numeric input & chart dropdown changes
-        document.addEventListener('change', function (e) {
-          const target = e.target;
-          if (!target || !(target instanceof Element)) return;
-
-          if (target.dataset && target.dataset.directEx) {
-            setDirectValue(
-              target.dataset.directEx,
-              parseInt(target.dataset.directIdx, 10),
-              target.dataset.directField,
-              target.value
-            );
-            return;
-          }
-
-          if (target.id === 'chart-ex-select') {
-            state.selectedChartEx = target.value;
+        document.addEventListener('change', e => {
+          const t = e.target;
+          if (!(t instanceof Element)) return;
+          if (t.dataset && t.dataset.directEx) {
+            const draft = state.activeSession[t.dataset.directEx];
+            const s = draft && draft.sets[parseInt(t.dataset.directIdx, 10)];
+            const v = parseFloat(t.value);
+            if (s && !isNaN(v)) {
+              if (t.dataset.directField === 'weight') s.weight = Math.max(0, v);
+              else s.reps = Math.max(0, Math.round(v));
+              saveState();
+            }
+          } else if (t.id === 'chart-ex-select') {
+            state.selectedChartEx = t.value;
             state.selectedPointIdx = null;
             saveState();
             render();
@@ -3411,25 +2027,11 @@
         });
       }
 
-      function init() {
-        try {
-          loadState();
-          updateReadinessUI();
-          updateSessionClockUI();
-          clearInterval(clockInterval);
-          clockInterval = setInterval(updateSessionClockUI, 30000);
-          bindEvents();
-          render();
-        } catch (err) {
-          showError('Initialization error: ' + err.message);
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
+      loadState();
+      updateSessionClockUI();
+      clockInterval = setInterval(updateSessionClockUI, 30000);
+      bindEvents();
+      render();
     })();
   </script>
 </body>
