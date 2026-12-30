@@ -132,73 +132,6 @@
       color: #fcd34d;
     }
 
-    /* Body Weight Log Inputs & List */
-    .bw-form {
-      display: grid;
-      grid-template-columns: 1fr 105px 68px;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .bw-input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 8px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      outline: none;
-      width: 100%;
-    }
-
-    .bw-input:focus {
-      border-color: var(--emerald);
-    }
-
-    .bw-list {
-      max-height: 210px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .bw-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12px;
-    }
-
-    .bw-source {
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 5px;
-      margin-left: 6px;
-      text-transform: uppercase;
-      background: var(--blue-dim);
-      border: 1px solid var(--blue-border);
-      color: #93c5fd;
-    }
-
-    .bw-source.manual {
-      background: var(--emerald-dim);
-      border-color: var(--emerald-border);
-      color: #6ee7b7;
-    }
-
-    .pill-btn.active-amber {
-      background: var(--amber-dim);
-      border-color: var(--amber-border);
-      color: #fcd34d;
-    }
-
     /* Main Nav Tabs */
     .main-tabs {
       display: grid;
@@ -373,14 +306,14 @@
       border-radius: 6px;
     }
 
-    .breakout-tag {
+    .swap-badge {
       display: inline-block;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      color: #ddd6fe;
-      background: var(--purple-dim);
-      border: 1px solid var(--purple-border);
-      padding: 2px 7px;
+      color: #fcd34d;
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      padding: 2px 6px;
       border-radius: 6px;
     }
 
@@ -411,6 +344,10 @@
       touch-action: manipulation;
     }
 
+    .swap-btn:active {
+      transform: scale(0.96);
+    }
+
     .meta-pills {
       display: flex;
       flex-wrap: wrap;
@@ -429,8 +366,15 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .plate-pill.clickable {
       cursor: pointer;
       touch-action: manipulation;
+    }
+
+    .plate-pill.clickable:active {
+      transform: scale(0.97);
     }
 
     .warmup-pill {
@@ -586,6 +530,67 @@
       background: var(--amber);
       color: #451a03;
       box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Body Weight Log Inputs & List */
+    .bw-form {
+      display: grid;
+      grid-template-columns: 1fr 105px 68px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .bw-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+    }
+
+    .bw-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .bw-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .bw-source {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+      text-transform: uppercase;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: #93c5fd;
+    }
+
+    .bw-source.manual {
+      background: var(--emerald-dim);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
     }
 
     /* Fixed Bottom Rest Timer */
@@ -936,6 +941,21 @@
       cursor: pointer;
     }
 
+    .swap-option {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .swap-option-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
     .inv-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -997,7 +1017,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • v10.7</p>
+          <p>Double Progression • v10.8</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
@@ -1030,6 +1050,18 @@
         <button type="button" class="rest-chip" data-rest="180">180s</button>
         <button type="button" class="rest-chip stop" data-action="stop-rest">×</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Exercise Swap Modal -->
+  <div class="backdrop" id="swap-backdrop" data-close-modal="swap-backdrop">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="swap-modal-title">Swap Exercise</h3>
+        <button type="button" class="close-x" data-close-modal="swap-backdrop">✕</button>
+      </div>
+      <p id="swap-modal-sub" style="font-size:11.5px;color:var(--muted);margin:0 0 12px;"></p>
+      <div id="swap-options-list"></div>
     </div>
   </div>
 
@@ -1082,9 +1114,10 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '10.7';
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_7';
+      const APP_VERSION = '10.8';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_8';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_7',
         'hypertrophy_tracker_v10_6',
         'hypertrophy_tracker_v10_5',
         'hypertrophy_tracker_v10_4',
@@ -1093,7 +1126,7 @@
         'workoutTrackerState'
       ];
 
-      // 1. Local-Time Date Helper (Replaces UTC toISOString() everywhere)
+      // Local-Time Date Helper (Replaces UTC toISOString() everywhere)
       function getLocalDateString(date = new Date()) {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -1121,8 +1154,10 @@
       const MUSCLE_WEIGHTS = {
         'Barbell Flat Bench Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
         'Flat Dumbbell Bench Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
+        'Incline Dumbbell Press': { 'Chest': 1.0, 'Shoulders': 0.5, 'Arms': 0.5 },
         'Close-Grip Barbell Bench Press': { 'Chest': 0.5, 'Arms': 0.5 },
         'Standing Barbell Overhead Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
+        'Seated Dumbbell Overhead Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
         'Half-Kneeling Single-Arm DB Press': { 'Shoulders': 1.0, 'Arms': 0.25 },
         'Dumbbell Lateral Raises': { 'Shoulders': 1.0 },
         'Standing Bent-Over Dumbbell Rear Delt Raises': { 'Shoulders': 1.0 },
@@ -1133,6 +1168,7 @@
         'Dumbbell Bicep Curls': { 'Arms': 1.0 },
         'Hammer Curls (DB)': { 'Arms': 1.0 },
         'Lying DB Skullcrushers (Flat Bench)': { 'Arms': 1.0 },
+        'Overhead DB Tricep Extension': { 'Arms': 1.0 },
         'Barbell Back Squat': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
         'Bulgarian Split Squat (DB)': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
         'Barbell Front Squat / Goblet Squat': { 'Quads': 1.0, 'Hamstrings & Glutes': 0.5 },
@@ -1143,14 +1179,44 @@
         'Conventional Barbell Deadlift': { 'Hamstrings & Glutes': 1.0, 'Back': 0.5 }
       };
 
-      // Home Gym 4-Day Split (v10.6 with permanent la4 & lb4 renames)
+      // Equivalent Exercise Alternatives Dictionary
+      const EXERCISE_ALTS = {
+        'Weighted / Bodyweight Chin-Ups': ['Neutral / Overhand Pull-Ups', 'Banded Lat Pulldown', 'Single-Arm Dumbbell Row on a Flat Bench'],
+        'Neutral / Overhand Pull-Ups': ['Weighted / Bodyweight Chin-Ups', 'Banded Lat Pulldown', 'Barbell Bent-Over Row'],
+        'Barbell Flat Bench Press': ['Incline Dumbbell Press', 'Flat Dumbbell Bench Press', 'Weighted / Deficit Push-Ups'],
+        'Flat Dumbbell Bench Press': ['Incline Dumbbell Press', 'Barbell Flat Bench Press', 'Close-Grip Barbell Bench Press'],
+        'Close-Grip Barbell Bench Press': ['Incline Dumbbell Press', 'Diamond / Close-Grip Push-Ups', 'Overhead DB Tricep Extension'],
+        'Single-Arm Dumbbell Row on a Flat Bench': ['Barbell Bent-Over Row', 'Chest-Supported DB Row', 'Seated Banded Row'],
+        'Barbell Bent-Over Row': ['Single-Arm Dumbbell Row on a Flat Bench', 'Chest-Supported DB Row', 'Seated Banded Row'],
+        'Standing Barbell Overhead Press': ['Seated Dumbbell Overhead Press', 'Arnold Press (DB)', 'Half-Kneeling Single-Arm DB Press'],
+        'Half-Kneeling Single-Arm DB Press': ['Seated Dumbbell Overhead Press', 'Standing Barbell Overhead Press', 'Arnold Press (DB)'],
+        'Standing Bent-Over Dumbbell Rear Delt Raises': ['Band Pull-Aparts', 'Dumbbell Face Pulls', 'Chest-Supported Rear Delt Fly'],
+        'Dumbbell Lateral Raises': ['Banded Lateral Raises', 'Lean-Away Single-Arm Lateral Raise', 'Cable / Band Upright Row'],
+        'Dumbbell Bicep Curls': ['Hammer Curls (DB)', 'Concentration Curls (DB)', 'Banded Bicep Curls'],
+        'Hammer Curls (DB)': ['Dumbbell Bicep Curls', 'Incline DB Curls', 'Banded Hammer Curls'],
+        'Lying DB Skullcrushers (Flat Bench)': ['Overhead DB Tricep Extension', 'Close-Grip Barbell Bench Press', 'Banded Overhead Tricep Extensions'],
+        'Barbell Back Squat': ['Barbell Front Squat / Goblet Squat', 'Bulgarian Split Squat (DB)', 'Dumbbell Reverse Lunges'],
+        'Barbell Front Squat / Goblet Squat': ['Barbell Back Squat', 'Bulgarian Split Squat (DB)', 'Dumbbell Reverse Lunges'],
+        'Conventional Barbell Deadlift': ['Barbell Romanian Deadlift (RDL)', 'Trap-Bar Style DB Deadlift', 'Banded Good Mornings / RDL'],
+        'Barbell Romanian Deadlift (RDL)': ['Conventional Barbell Deadlift', 'Single-Leg DB RDL', 'Good Mornings (Barbell)'],
+        'Seated Leg Extension': ['Bulgarian Split Squat (DB)', 'Wall Sit (45s–60s)', 'Banded Terminal Knee Extension'],
+        'Lying Leg Curl': ['Barbell Romanian Deadlift (RDL)', 'Single-Leg Glute Bridge', 'Banded Hamstring Curl'],
+        'Bulgarian Split Squat (DB)': ['Dumbbell Reverse Lunges', 'Barbell Front Squat / Goblet Squat', 'Step-Ups (DB)'],
+        'Dumbbell Reverse Lunges': ['Bulgarian Split Squat (DB)', 'Walking Lunges (DB)', 'Barbell Front Squat / Goblet Squat'],
+        'Lying Bench Leg Raises': ['Hanging Leg Raises', 'Reverse Crunches', 'Dead Bug'],
+        'Weighted Russian Twists / DB Side Bends': ['Banded Pallof Press', 'Side Plank (45s/side)', 'Suitcase Carry (DB)'],
+        'Standing Single-Leg Calf Raise': ['Standing Calf Raises (Barbell/DB)', 'Seated Calf Raise (DB on knee)'],
+        'Standing Calf Raises (Barbell/DB)': ['Standing Single-Leg Calf Raise', 'Seated Calf Raise (DB on knee)']
+      };
+
+      // Home Gym 4-Day Split (permanent la4 & lb4 renames)
       const DEFAULT_WORKOUTS = {
         'Upper A (Mon)': [
           { id: 'ua1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Weighted / Bodyweight Chin-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
           { id: 'ua2', block: 'Superset A1', loc: 'Downstairs', name: 'Barbell Flat Bench Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 180, bar: 'bar5', starterWeight: 62.5, primaryCompound: true },
           { id: 'ua3', block: 'Superset A2', loc: 'Downstairs', name: 'Single-Arm Dumbbell Row on a Flat Bench', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 180, roundRest: 180, bar: 'db1', starterWeight: 31, primaryCompound: false },
           { id: 'ua4', block: 'Superset B1', loc: 'Downstairs', name: 'Standing Barbell Overhead Press', sets: 3, minReps: 6, maxReps: 10, step: 2.5, rest: 15, roundRest: 150, bar: 'bar5', starterWeight: 35, primaryCompound: true },
-          { id: 'ua5', block: 'Superset B2', loc: 'Downstairs', name: 'Standing Bent-Over Dumbbell Rear Delt Raises', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 120, roundRest: 120, bar: 'db1', starterWeight: 6, primaryCompound: false },
+          { id: 'ua5', block: 'Superset B2', loc: 'Downstairs', name: 'Standing Bent-Over Dumbbell Rear Delt Raises', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 120, roundRest: 120, bar: 'db1', starterWeight: 7, primaryCompound: false },
           { id: 'ua6', block: 'Superset C1', loc: 'Downstairs', name: 'Dumbbell Bicep Curls', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 13.5, primaryCompound: false },
           { id: 'ua7', block: 'Superset C2', loc: 'Downstairs', name: 'Lying DB Skullcrushers (Flat Bench)', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 90, roundRest: 90, bar: 'db1', starterWeight: 11, primaryCompound: false }
         ],
@@ -1166,9 +1232,9 @@
           { id: 'ub1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Neutral / Overhand Pull-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
           { id: 'ub2', block: 'Superset A1', loc: 'Downstairs', name: 'Flat Dumbbell Bench Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 180, bar: 'db1', starterWeight: 22, primaryCompound: true },
           { id: 'ub3', block: 'Superset A2', loc: 'Downstairs', name: 'Barbell Bent-Over Row', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 180, roundRest: 180, bar: 'bar5', starterWeight: 45, primaryCompound: true },
-          { id: 'ub4', block: 'Superset B1', loc: 'Downstairs', name: 'Half-Kneeling Single-Arm DB Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 120, bar: 'db1', starterWeight: 14, primaryCompound: false },
+          { id: 'ub4', block: 'Superset B1', loc: 'Downstairs', name: 'Half-Kneeling Single-Arm DB Press', sets: 3, minReps: 8, maxReps: 12, step: 2, rest: 15, roundRest: 120, bar: 'db1', starterWeight: 16, primaryCompound: false },
           { id: 'ub5', block: 'Superset B2', loc: 'Downstairs', name: 'Dumbbell Lateral Raises', sets: 3, minReps: 12, maxReps: 16, step: 1, rest: 120, roundRest: 120, bar: 'db1', starterWeight: 7, primaryCompound: false },
-          { id: 'ub6', block: 'Superset C1', loc: 'Downstairs', name: 'Hammer Curls (DB)', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 13.5, primaryCompound: false },
+          { id: 'ub6', block: 'Superset C1', loc: 'Downstairs', name: 'Hammer Curls (DB)', sets: 3, minReps: 10, maxReps: 14, step: 1, rest: 15, roundRest: 90, bar: 'db1', starterWeight: 14.5, primaryCompound: false },
           { id: 'ub7', block: 'Superset C2', loc: 'Downstairs', name: 'Close-Grip Barbell Bench Press', sets: 3, minReps: 8, maxReps: 12, step: 2.5, rest: 90, roundRest: 90, bar: 'bar5', starterWeight: 45, primaryCompound: false }
         ],
         'Lower B (Alt)': [
@@ -1217,7 +1283,7 @@
         ]
       };
 
-      // Pre-seeded history through Dec 23–24 with remapped leg attachment names
+      // Pre-seeded history including ALL 7 Dec 21 Upper A entries
       const PREBAKED_HISTORY = [
         { id: 'seed-dl-nov03', date: '2026-11-03', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [5, 5, 7], mode: 'home' },
         { id: 'seed-1', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 0, reps: [10, 10, 10], mode: 'home' },
@@ -1273,9 +1339,11 @@
         { id: 'log-1797571483892-4', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Bulgarian Split Squat (DB)', weight: 16, reps: [10, 10], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
         { id: 'log-1797571483892-5', date: '2026-12-18', split: 'Lower A (Fri)', exercise: 'Standing Single-Leg Calf Raise', weight: 41, reps: [13, 13, 13], startTime: '15:46', endTime: '16:24', durationMins: 38, mode: 'home' },
 
+        { id: 'seed-dec21-ua1', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 5, reps: [8, 8, 8], durationMins: 63, mode: 'home' },
         { id: 'seed-dec21-ua2', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Barbell Flat Bench Press', weight: 62.5, reps: [6, 4, 3], durationMins: 63, mode: 'home' },
         { id: 'seed-dec21-ua3', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Single-Arm Dumbbell Row on a Flat Bench', weight: 31, reps: [10, 10, 10], durationMins: 63, mode: 'home' },
         { id: 'seed-dec21-ua4', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Standing Barbell Overhead Press', weight: 35, reps: [8, 8, 8], durationMins: 63, mode: 'home' },
+        { id: 'seed-dec21-ua5', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Standing Bent-Over Dumbbell Rear Delt Raises', weight: 7, reps: [11, 11, 17], durationMins: 63, mode: 'home' },
         { id: 'seed-dec21-ua6', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Dumbbell Bicep Curls', weight: 13.5, reps: [13, 13, 13], durationMins: 63, mode: 'home' },
         { id: 'seed-dec21-ua7', date: '2026-12-21', split: 'Upper A (Mon)', exercise: 'Lying DB Skullcrushers (Flat Bench)', weight: 11, reps: [11, 11, 9], durationMins: 63, mode: 'home' },
 
@@ -1309,6 +1377,7 @@
         workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
         history: JSON.parse(JSON.stringify(PREBAKED_HISTORY)),
         bodyWeight: JSON.parse(JSON.stringify(PREBAKED_BODY_WEIGHT)),
+        todaySwaps: {}, // { [exId]: 'Temporary Exercise Name' }
         activeSession: {},
         sessionStartTs: null,
         selectedChartEx: 'Barbell Flat Bench Press',
@@ -1320,6 +1389,7 @@
       let restSecondsLeft = 0;
       let clockInterval = null;
       let pendingConfirmCallback = null;
+      let activeSwapExId = null;
 
       // ---------- Migration & Non-Destructive Remap ----------
       function remapLegAttachmentHistory(historyList) {
@@ -1427,6 +1497,7 @@
             state.history = mergeHistory(remapped, PREBAKED_HISTORY);
             const parsedBw = Array.isArray(parsed.bodyWeight) ? parsed.bodyWeight : [];
             state.bodyWeight = mergeBodyWeight(parsedBw.concat(Array.isArray(legacyBw) ? legacyBw : []), PREBAKED_BODY_WEIGHT);
+            state.todaySwaps = parsed.todaySwaps && typeof parsed.todaySwaps === 'object' ? parsed.todaySwaps : {};
             state.activeSession = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
             state.sessionStartTs = typeof parsed.sessionStartTs === 'number' ? parsed.sessionStartTs : null;
             if (parsed.selectedChartEx) state.selectedChartEx = parsed.selectedChartEx;
@@ -1455,7 +1526,7 @@
         t._timer = setTimeout(() => t.classList.remove('show'), 2500);
       }
 
-      // ---------- Plate Math & Helpers ----------
+      // ---------- Plate Math, Warm-Up Guidance & Helpers ----------
       function solvePlates(totalWeight, barKey) {
         const barObj = state.gym.bars[barKey] || state.gym.bars.none;
         if (!barKey || barKey === 'none' || barObj.weight === 0) {
@@ -1478,6 +1549,26 @@
         return { text: barObj.label + ' ' + plateStr };
       }
 
+      function getWarmupGuidance(ex, workingWeight) {
+        if (!ex.primaryCompound || !workingWeight || workingWeight <= 0) return '';
+        const round2_5 = w => Math.max(2.5, Math.round(w / 2.5) * 2.5);
+        const isBar = ex.bar === 'bar5' || ex.bar === 'bar10';
+        const barW = isBar ? (state.gym.bars[ex.bar]?.weight || 5) : 0;
+        const parts = [];
+        if (isBar) {
+          parts.push('Bar (' + barW + 'kg) × 8');
+        }
+        const w50 = round2_5(workingWeight * 0.5);
+        const w75 = round2_5(workingWeight * 0.75);
+        if (w50 > barW && w50 < workingWeight) {
+          parts.push('50% (' + w50 + 'kg) × 5');
+        }
+        if (w75 > w50 && w75 < workingWeight) {
+          parts.push('75% (' + w75 + 'kg) × 3');
+        }
+        return parts.length ? 'Warm-up: ' + parts.join(' • ') : '';
+      }
+
       function formatShortDate(iso) {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const parts = String(iso || '').split('-');
@@ -1496,6 +1587,10 @@
         return state.workouts[state.activeSplit] || DEFAULT_WORKOUTS['Upper A (Mon)'];
       }
 
+      function getDisplayExerciseName(ex) {
+        return (state.todaySwaps && state.todaySwaps[ex.id]) ? state.todaySwaps[ex.id] : ex.name;
+      }
+
       function getExerciseHistory(exName, modeFilter) {
         return state.history
           .filter(h => h.exercise === exName && (!modeFilter || (h.mode || 'home') === modeFilter))
@@ -1504,7 +1599,8 @@
 
       function ensureExerciseDraft(ex) {
         const modeFilter = state.workoutMode;
-        const hist = getExerciseHistory(ex.name, modeFilter);
+        const activeName = getDisplayExerciseName(ex);
+        const hist = getExerciseHistory(activeName, modeFilter);
         const isDeload = state.readiness === 'deload';
         const effectiveSets = isDeload ? Math.max(1, Math.ceil(ex.sets * 0.5)) : ex.sets;
 
@@ -1579,6 +1675,41 @@
         btn.classList.add('active-emerald');
       }
 
+      // ---------- Swap Modal ----------
+      function openSwapModal(exId) {
+        const exercises = getCurrentExercises();
+        const ex = exercises.find(e => e.id === exId);
+        if (!ex) return;
+        activeSwapExId = exId;
+        const currentName = getDisplayExerciseName(ex);
+        document.getElementById('swap-modal-title').textContent = 'Swap Exercise';
+        document.getElementById('swap-modal-sub').textContent = 'Current: ' + currentName;
+
+        const baseAlts = EXERCISE_ALTS[ex.name] || EXERCISE_ALTS[currentName] || ['Flat Dumbbell Bench Press', 'Single-Arm Dumbbell Row on a Flat Bench', 'Bulgarian Split Squat (DB)'];
+        const options = Array.from(new Set(baseAlts.filter(n => n !== currentName)));
+
+        const listEl = document.getElementById('swap-options-list');
+        let html = '';
+        if (state.todaySwaps && state.todaySwaps[ex.id]) {
+          html +=
+            '<div class="swap-option">' +
+              '<div class="swap-option-title">↩ Restore Default: ' + ex.name + '</div>' +
+              '<button type="button" class="btn-outline" style="width:100%;" data-action="restore-swap-default">Clear Today\'s Swap</button>' +
+            '</div>';
+        }
+        html += options.map(opt => (
+          '<div class="swap-option">' +
+            '<div class="swap-option-title">' + opt + '</div>' +
+            '<div class="alt-btns">' +
+              '<button type="button" class="btn-outline" data-swap-choice="' + opt.replace(/"/g, '&quot;') + '" data-swap-scope="today">Swap for Today Only</button>' +
+              '<button type="button" class="btn-solid" data-swap-choice="' + opt.replace(/"/g, '&quot;') + '" data-swap-scope="permanent">Swap Permanently</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+        listEl.innerHTML = html;
+        document.getElementById('swap-backdrop').classList.add('open');
+      }
+
       // ---------- Actions ----------
       function finishSession() {
         const splitName = getCurrentSplitName();
@@ -1591,7 +1722,7 @@
           const doneSets = draft.sets.filter(s => s.done);
           if (doneSets.length > 0) {
             completed.push({
-              exercise: ex.name,
+              exercise: getDisplayExerciseName(ex),
               weight: doneSets[0].weight,
               reps: doneSets.map(s => s.reps)
             });
@@ -1625,7 +1756,10 @@
           });
         });
 
-        exercises.forEach(ex => delete state.activeSession[ex.id]);
+        exercises.forEach(ex => {
+          delete state.activeSession[ex.id];
+          if (state.todaySwaps) delete state.todaySwaps[ex.id];
+        });
         state.sessionStartTs = null;
         stopRest();
         saveState();
@@ -1676,11 +1810,15 @@
 
         const cards = getCurrentExercises().map(ex => {
           const draft = ensureExerciseDraft(ex);
-          const hist = getExerciseHistory(ex.name, state.workoutMode);
+          const displayName = getDisplayExerciseName(ex);
+          const isSwappedToday = !!(state.todaySwaps && state.todaySwaps[ex.id]);
+          const hist = getExerciseHistory(displayName, state.workoutMode);
           const subText = hist.length
             ? 'Last (' + formatShortDate(hist[hist.length - 1].date) + '): ' + hist[hist.length - 1].weight + 'kg × [' + hist[hist.length - 1].reps.join(', ') + ']'
             : 'Target: ' + ex.minReps + '–' + ex.maxReps + ' reps';
           const plateInfo = solvePlates(draft.sets[0].weight, ex.bar);
+          const isBarbell = ex.bar === 'bar5' || ex.bar === 'bar10';
+          const warmupText = !isTravel ? getWarmupGuidance(ex, draft.sets[0].weight) : '';
           const wStep = ex.step > 0 ? ex.step : 1;
 
           const setsHtml = draft.sets.map((s, idx) => (
@@ -1700,6 +1838,10 @@
             '</div>'
           )).join('');
 
+          const platePillHtml = isBarbell
+            ? '<button type="button" class="plate-pill clickable" data-toggle-bar="' + ex.id + '">' + plateInfo.text + ' ⇄</button>'
+            : '<div class="plate-pill">' + plateInfo.text + '</div>';
+
           return (
             '<div class="card">' +
               '<div class="ex-header">' +
@@ -1707,12 +1849,16 @@
                   '<div class="tag-row">' +
                     '<span class="ex-tag ' + (isTravel ? 'travel' : '') + '">' + ex.block + ' • ' + draft.sets.length + '×' + ex.minReps + '–' + ex.maxReps + '</span>' +
                     '<span class="loc-tag">' + ex.loc + '</span>' +
+                    (isSwappedToday ? '<span class="swap-badge">Today</span>' : '') +
                   '</div>' +
-                  '<h3 class="ex-title">' + ex.name + '</h3>' +
+                  '<h3 class="ex-title">' + displayName + '</h3>' +
                   '<div class="ex-sub">' + subText + '</div>' +
                 '</div>' +
+                '<button type="button" class="swap-btn" data-open-swap="' + ex.id + '">⇄ Swap</button>' +
               '</div>' +
-              (!isTravel ? '<div class="meta-pills"><div class="plate-pill">' + plateInfo.text + '</div></div>' : '') +
+              (!isTravel
+                ? '<div class="meta-pills">' + platePillHtml + (warmupText ? '<div class="warmup-pill">' + warmupText + '</div>' : '') + '</div>'
+                : '') +
               '<div class="set-list">' + setsHtml + '</div>' +
             '</div>'
           );
@@ -1733,6 +1879,8 @@
           'Barbell Flat Bench Press',
           'Standing Barbell Overhead Press',
           'Single-Arm Dumbbell Row on a Flat Bench',
+          'Weighted / Bodyweight Chin-Ups',
+          'Standing Bent-Over Dumbbell Rear Delt Raises',
           'Barbell Back Squat',
           'Conventional Barbell Deadlift',
           'Seated Leg Extension',
@@ -1859,7 +2007,7 @@
           });
         });
 
-        // Body Weight Trend SVG (compact card below Weekly Working Sets)
+        // Body Weight Trend SVG
         let bwCardHtml = '';
         const bwList = Array.isArray(state.bodyWeight) ? state.bodyWeight.slice().sort((a, b) => a.date.localeCompare(b.date)) : [];
         if (bwList.length > 0) {
@@ -1995,7 +2143,7 @@
           '</div>' +
           listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.7)</h3>' +
+            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.8)</h3>' +
             '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
             '<div class="alt-btns">' +
               '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
@@ -2050,12 +2198,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_7.csv';
+        a.download = 'hypertrophy_history_v10_8.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported hypertrophy_history_v10_7.csv');
+        showToast('Exported hypertrophy_history_v10_8.csv');
       }
 
       function render() {
@@ -2089,6 +2237,45 @@
           if (btn.dataset.rest) return startRest(parseInt(btn.dataset.rest, 10));
           if (btn.dataset.summaryRange) { state.summaryRange = btn.dataset.summaryRange; saveState(); return render(); }
           if (btn.dataset.chartPt !== undefined) { state.selectedPointIdx = parseInt(btn.dataset.chartPt, 10); return render(); }
+
+          // Open Swap Modal
+          if (btn.dataset.openSwap) {
+            return openSwapModal(btn.dataset.openSwap);
+          }
+
+          // Handle Swap Choice (Today Only vs Permanent)
+          if (btn.dataset.swapChoice && btn.dataset.swapScope && activeSwapExId) {
+            const choice = btn.dataset.swapChoice;
+            const scope = btn.dataset.swapScope;
+            const exercises = getCurrentExercises();
+            const ex = exercises.find(e => e.id === activeSwapExId);
+            if (ex) {
+              if (scope === 'today') {
+                if (!state.todaySwaps) state.todaySwaps = {};
+                state.todaySwaps[ex.id] = choice;
+                showToast('Swapped for today: ' + choice);
+              } else {
+                ex.name = choice;
+                if (state.todaySwaps) delete state.todaySwaps[ex.id];
+                showToast('Swapped permanently: ' + choice);
+              }
+              delete state.activeSession[ex.id];
+              saveState();
+              document.getElementById('swap-backdrop').classList.remove('open');
+              return render();
+            }
+          }
+
+          // Interactive 5kg / 10kg Barbell Toggle
+          if (btn.dataset.toggleBar) {
+            const ex = getCurrentExercises().find(e => e.id === btn.dataset.toggleBar);
+            if (ex && (ex.bar === 'bar5' || ex.bar === 'bar10')) {
+              ex.bar = ex.bar === 'bar5' ? 'bar10' : 'bar5';
+              saveState();
+              showToast('Switched to ' + (ex.bar === 'bar10' ? '10kg Bar' : '5kg Bar'));
+              return render();
+            }
+          }
 
           if (btn.dataset.stepEx) {
             const draft = state.activeSession[btn.dataset.stepEx];
@@ -2143,6 +2330,16 @@
             case 'finish-session': finishSession(); break;
             case 'copy-summary': copyProgressSummary(); break;
             case 'export-csv': exportCsv(); break;
+            case 'restore-swap-default':
+              if (activeSwapExId && state.todaySwaps) {
+                delete state.todaySwaps[activeSwapExId];
+                delete state.activeSession[activeSwapExId];
+                saveState();
+                document.getElementById('swap-backdrop').classList.remove('open');
+                showToast('Restored default exercise');
+                render();
+              }
+              break;
             case 'open-plates': {
               const g = document.getElementById('plate-inv-grid');
               g.innerHTML = ['20', '10', '5', '2.5', '1.25', '0.5'].map(d => '<div class="inv-item"><span>' + d + ' kg</span><input type="number" min="0" step="2" id="inv-p-' + d + '" value="' + (state.gym.plates[d] || 0) + '" /></div>').join('');
