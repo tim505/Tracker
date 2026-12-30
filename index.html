@@ -51,7 +51,7 @@
       padding: 12px 12px 24px;
     }
 
-    /* Header */
+    /* Header — stacked cleanly on narrow mobile viewports */
     .header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -63,8 +63,8 @@
 
     .header-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: stretch;
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -75,11 +75,10 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 15.5px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.03em;
       color: #ffffff;
-      white-space: nowrap;
     }
 
     .brand p {
@@ -87,15 +86,13 @@
       font-size: 11px;
       color: var(--emerald);
       font-weight: 700;
-      white-space: nowrap;
     }
 
     .header-controls {
       display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 5px;
-      flex-shrink: 0;
+      justify-content: flex-start;
+      gap: 6px;
     }
 
     .pill-btn {
@@ -343,6 +340,30 @@
       color: #fde68a;
     }
 
+    .plateau-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    .plateau-action-btn {
+      background: var(--bg);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .plateau-action-btn:active {
+      transform: scale(0.96);
+    }
+
     .swap-badge {
       display: inline-block;
       font-size: 9.5px;
@@ -423,7 +444,7 @@
       padding: 6px 9px;
       border-radius: 9px;
       width: 100%;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     /* Set Rows & Steppers */
@@ -1054,7 +1075,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • v10.9</p>
+          <p>Double Progression • v10.11</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
@@ -1123,10 +1144,11 @@
         <button type="button" class="close-x" data-close-modal="clock-backdrop">✕</button>
       </div>
       <p id="clock-modal-desc" style="font-size:12px;color:#d1d5db;margin:0 0 12px;"></p>
-      <div class="alt-btns">
-        <button type="button" class="btn-outline" data-action="start-clock">Start / Restart Now</button>
-        <button type="button" class="btn-danger" data-action="clear-clock">Clear Timer</button>
+      <div class="alt-btns" style="margin-bottom:8px;">
+        <button type="button" class="btn-solid" id="clock-primary-btn" data-action="start-or-resume-clock">Start Session</button>
+        <button type="button" class="btn-outline" id="clock-pause-btn" data-action="pause-clock">Pause</button>
       </div>
+      <button type="button" class="btn-danger" style="width:100%;" data-action="discard-session">Cancel / Discard Current Draft</button>
     </div>
   </div>
 
@@ -1151,9 +1173,11 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '10.9';
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_9';
+      const APP_VERSION = '10.11';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_11';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_10',
+        'hypertrophy_tracker_v10_9',
         'hypertrophy_tracker_v10_8',
         'hypertrophy_tracker_v10_7',
         'hypertrophy_tracker_v10_6',
@@ -1217,7 +1241,6 @@
         'Conventional Barbell Deadlift': { 'Hamstrings & Glutes': 1.0, 'Back': 0.5 }
       };
 
-      // Equivalent Exercise Alternatives Dictionary
       const EXERCISE_ALTS = {
         'Weighted / Bodyweight Chin-Ups': ['Neutral / Overhand Pull-Ups', 'Banded Lat Pulldown', 'Single-Arm Dumbbell Row on a Flat Bench'],
         'Neutral / Overhand Pull-Ups': ['Weighted / Bodyweight Chin-Ups', 'Banded Lat Pulldown', 'Barbell Bent-Over Row'],
@@ -1247,7 +1270,6 @@
         'Standing Calf Raises (Barbell/DB)': ['Standing Single-Leg Calf Raise', 'Seated Calf Raise (DB on knee)']
       };
 
-      // Home Gym 4-Day Split (permanent la4 & lb4 renames)
       const DEFAULT_WORKOUTS = {
         'Upper A (Mon)': [
           { id: 'ua1', block: 'Block 1 (Solo)', loc: 'Upstairs', name: 'Weighted / Bodyweight Chin-Ups', sets: 3, minReps: 6, maxReps: 10, step: 1.25, rest: 180, roundRest: 180, bar: 'none', starterWeight: 0, primaryCompound: false },
@@ -1285,7 +1307,6 @@
         ]
       };
 
-      // Travel / Bodyweight + Strength Band 4-Day Backup Program
       const TRAVEL_WORKOUTS = {
         'Travel Upper A': [
           { id: 'tua1', block: 'Superset A1', loc: 'Band / BW', name: 'Banded Push-Ups', sets: 3, minReps: 8, maxReps: 15, step: 0, rest: 15, roundRest: 90, bar: 'none', starterWeight: 0, primaryCompound: false },
@@ -1321,7 +1342,6 @@
         ]
       };
 
-      // Pre-seeded history including ALL 7 Dec 21 Upper A entries
       const PREBAKED_HISTORY = [
         { id: 'seed-dl-nov03', date: '2026-11-03', split: 'Lower A (Fri)', exercise: 'Conventional Barbell Deadlift', weight: 92.5, reps: [5, 5, 7], mode: 'home' },
         { id: 'seed-1', date: '2026-11-30', split: 'Upper A (Mon)', exercise: 'Weighted / Bodyweight Chin-Ups', weight: 0, reps: [10, 10, 10], mode: 'home' },
@@ -1407,7 +1427,7 @@
       let state = {
         version: APP_VERSION,
         activeTab: 'workout',
-        workoutMode: 'home', // 'home' | 'travel'
+        workoutMode: 'home',
         activeSplit: 'Upper A (Mon)',
         activeTravelSplit: 'Travel Upper A',
         readiness: 'normal',
@@ -1415,9 +1435,11 @@
         workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
         history: JSON.parse(JSON.stringify(PREBAKED_HISTORY)),
         bodyWeight: JSON.parse(JSON.stringify(PREBAKED_BODY_WEIGHT)),
-        todaySwaps: {}, // { [exId]: 'Temporary Exercise Name' }
+        todaySwaps: {},
         activeSession: {},
         sessionStartTs: null,
+        sessionElapsedMs: 0,
+        sessionPaused: false,
         selectedChartEx: 'Barbell Flat Bench Press',
         selectedPointIdx: null,
         summaryRange: '4W'
@@ -1503,11 +1525,13 @@
       function loadState() {
         try {
           let raw = localStorage.getItem(STORAGE_KEY);
+          let isMigration = false;
           if (!raw) {
             for (const k of LEGACY_KEYS) {
               const legacy = localStorage.getItem(k);
               if (legacy) {
                 raw = legacy;
+                isMigration = true;
                 break;
               }
             }
@@ -1536,8 +1560,25 @@
             const parsedBw = Array.isArray(parsed.bodyWeight) ? parsed.bodyWeight : [];
             state.bodyWeight = mergeBodyWeight(parsedBw.concat(Array.isArray(legacyBw) ? legacyBw : []), PREBAKED_BODY_WEIGHT);
             state.todaySwaps = parsed.todaySwaps && typeof parsed.todaySwaps === 'object' ? parsed.todaySwaps : {};
-            state.activeSession = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
+
+            // On migration from an older version, drop unstarted drafts so fresh auto-incremented targets populate immediately
+            const parsedActive = parsed.activeSession && typeof parsed.activeSession === 'object' ? parsed.activeSession : {};
+            if (isMigration) {
+              const kept = {};
+              Object.keys(parsedActive).forEach(exId => {
+                const d = parsedActive[exId];
+                if (d && Array.isArray(d.sets) && d.sets.some(s => s.done)) {
+                  kept[exId] = d;
+                }
+              });
+              state.activeSession = kept;
+            } else {
+              state.activeSession = parsedActive;
+            }
+
             state.sessionStartTs = typeof parsed.sessionStartTs === 'number' ? parsed.sessionStartTs : null;
+            state.sessionElapsedMs = typeof parsed.sessionElapsedMs === 'number' ? parsed.sessionElapsedMs : 0;
+            state.sessionPaused = !!parsed.sessionPaused;
             if (parsed.selectedChartEx) state.selectedChartEx = parsed.selectedChartEx;
             if (parsed.summaryRange) state.summaryRange = parsed.summaryRange;
           } else {
@@ -1568,7 +1609,7 @@
       function solvePlates(totalWeight, barKey) {
         const barObj = state.gym.bars[barKey] || state.gym.bars.none;
         if (!barKey || barKey === 'none' || barObj.weight === 0) {
-          return { text: totalWeight > 0 ? '+' + totalWeight + 'kg Added' : 'Bodyweight / Band' };
+          return { text: totalWeight > 0 ? '+' + totalWeight + 'kg Added' : 'Bodyweight / Band', plateStr: '' };
         }
         const perSideTarget = Math.max(0, (totalWeight - barObj.weight) / 2);
         const denoms = [20, 10, 5, 2.5, 1.25, 0.5];
@@ -1584,25 +1625,27 @@
           }
         }
         const plateStr = used.length ? '[' + used.join('+') + '/side]' : '[Bar Only]';
-        return { text: barObj.label + ' ' + plateStr };
+        return { text: barObj.label + ' ' + plateStr, plateStr: plateStr };
       }
 
       function getWarmupGuidance(ex, workingWeight) {
         if (!ex.primaryCompound || !workingWeight || workingWeight <= 0) return '';
         const round2_5 = w => Math.max(2.5, Math.round(w / 2.5) * 2.5);
         const isBar = ex.bar === 'bar5' || ex.bar === 'bar10';
-        const barW = isBar ? (state.gym.bars[ex.bar]?.weight || 5) : 0;
+        const barW = isBar ? ((state.gym.bars[ex.bar] && state.gym.bars[ex.bar].weight) ? state.gym.bars[ex.bar].weight : 5) : 0;
         const parts = [];
         if (isBar) {
-          parts.push('Bar (' + barW + 'kg) × 10');
+          parts.push('Bar (' + barW + 'kg) × 10 [Bar Only]');
         }
         const w50 = round2_5(workingWeight * 0.5);
         const w75 = round2_5(workingWeight * 0.75);
         if (w50 > barW && w50 < workingWeight) {
-          parts.push('50% (' + w50 + 'kg) × 5');
+          const p50 = isBar ? (' ' + solvePlates(w50, ex.bar).plateStr) : '';
+          parts.push('50% (' + w50 + 'kg) × 5' + p50);
         }
         if (w75 > w50 && w75 < workingWeight) {
-          parts.push('75% (' + w75 + 'kg) × 3');
+          const p75 = isBar ? (' ' + solvePlates(w75, ex.bar).plateStr) : '';
+          parts.push('75% (' + w75 + 'kg) × 3' + p75);
         }
         return parts.length ? 'Warm-up: ' + parts.join(' • ') : '';
       }
@@ -1635,37 +1678,39 @@
           .sort((a, b) => a.date.localeCompare(b.date));
       }
 
-      // Computes double-progression recommendation & plateau/micro-load insight
       function analyzeProgression(ex, hist) {
         let targetW = typeof ex.starterWeight === 'number' ? ex.starterWeight : 0;
         let targetReps = ex.minReps;
+        let perSetTargets = Array(ex.sets).fill(ex.minReps);
         let hintText = '';
-        let hintType = 'rep'; // 'rep' | 'levelup'
+        let hintType = 'rep';
         let plateauMsg = '';
-        let plateauTone = 'purple'; // 'purple' | 'amber'
+        let plateauTone = 'purple';
 
         if (hist.length > 0) {
           const last = hist[hist.length - 1];
           const lastW = Number(last.weight) || 0;
           const lastReps = Array.isArray(last.reps) && last.reps.length > 0 ? last.reps : [ex.minReps];
           const allMaxed = lastReps.length >= ex.sets && lastReps.every(r => r >= ex.maxReps);
-          const minRep = Math.min(...lastReps);
 
           if (allMaxed && ex.step > 0) {
-            // Level Up: all sets hit maxReps -> bump weight and reset to minReps
             targetW = Math.round((lastW + ex.step) * 100) / 100;
             targetReps = ex.minReps;
+            perSetTargets = Array(ex.sets).fill(ex.minReps);
             hintText = '↗ +' + ex.step + 'kg';
             hintType = 'levelup';
           } else {
-            // Rep Progression: hold weight and push +1 rep above the lowest set
             targetW = lastW;
-            targetReps = Math.min(ex.maxReps, Math.max(ex.minReps, minRep + 1));
-            hintText = '↗ Target: ' + targetReps + 'r';
+            // Dynamic Per-Set Progression: each set pushes +1 rep from its own last logged rep
+            perSetTargets = Array(ex.sets).fill(0).map((_, i) => {
+              const prevR = lastReps[i] !== undefined ? lastReps[i] : lastReps[lastReps.length - 1];
+              return Math.min(ex.maxReps, Math.max(ex.minReps, prevR + 1));
+            });
+            targetReps = perSetTargets[0];
+            hintText = '↗ Targets: [' + perSetTargets.join(', ') + ']';
             hintType = 'rep';
           }
 
-          // Plateau / Micro-load detection across the last 3 sessions
           if (hist.length >= 3 && !(allMaxed && ex.step === 0)) {
             const recent3 = hist.slice(-3);
             const sameWeight = recent3.every(s => Number(s.weight) === lastW);
@@ -1692,9 +1737,10 @@
           }
         }
 
-        return { targetW, targetReps, hintText, hintType, plateauMsg, plateauTone };
+        return { targetW, targetReps, perSetTargets, hintText, hintType, plateauMsg, plateauTone };
       }
 
+      // Keeps unstarted, unedited drafts auto-synced to double-progression targets
       function ensureExerciseDraft(ex) {
         const modeFilter = state.workoutMode;
         const activeName = getDisplayExerciseName(ex);
@@ -1703,16 +1749,22 @@
         const effectiveSets = isDeload ? Math.max(1, Math.ceil(ex.sets * 0.5)) : ex.sets;
         const prog = analyzeProgression(ex, hist);
 
-        if (!state.activeSession[ex.id] || state.activeSession[ex.id].sets.length !== effectiveSets) {
-          let targetW = prog.targetW;
-          let targetReps = prog.targetReps;
-          if (isDeload && targetW > 0) {
-            targetW = Math.round((targetW * 0.9) / 2.5) * 2.5;
-          }
+        let targetW = prog.targetW;
+        let targetReps = prog.targetReps;
+        if (isDeload && targetW > 0) {
+          targetW = Math.round((targetW * 0.9) / 2.5) * 2.5;
+        }
+
+        const existing = state.activeSession[ex.id];
+        const hasDone = existing && Array.isArray(existing.sets) && existing.sets.some(s => s.done);
+        const isManual = existing && existing.manual === true;
+
+        if (!existing || existing.sets.length !== effectiveSets || (!hasDone && !isManual)) {
           state.activeSession[ex.id] = {
-            sets: Array(effectiveSets).fill(0).map(() => ({
+            manual: false,
+            sets: Array(effectiveSets).fill(0).map((_, i) => ({
               weight: targetW,
-              reps: targetReps,
+              reps: (prog.perSetTargets && prog.perSetTargets[i] !== undefined) ? prog.perSetTargets[i] : targetReps,
               done: false
             }))
           };
@@ -1754,18 +1806,60 @@
         }
       }
 
-      // ---------- Session Clock ----------
+      // ---------- Session Clock (Start / Pause / Resume / Discard) ----------
+      function getActiveElapsedMs() {
+        let total = state.sessionElapsedMs || 0;
+        if (state.sessionStartTs && !state.sessionPaused) {
+          total += Math.max(0, Date.now() - state.sessionStartTs);
+        }
+        return total;
+      }
+
       function updateSessionClockUI() {
         const btn = document.getElementById('session-clock-btn');
         if (!btn) return;
-        if (!state.sessionStartTs) {
+        const elapsedMs = getActiveElapsedMs();
+        if (!state.sessionStartTs && !state.sessionPaused && elapsedMs === 0) {
           btn.textContent = '⏱ Ready';
-          btn.classList.remove('active-emerald');
+          btn.classList.remove('active-emerald', 'active-amber');
           return;
         }
-        const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTs) / 60000));
-        btn.textContent = '⏱ ' + mins + 'm';
-        btn.classList.add('active-emerald');
+        const mins = Math.max(1, Math.round(elapsedMs / 60000));
+        if (state.sessionPaused) {
+          btn.textContent = '⏸ ' + mins + 'm';
+          btn.classList.remove('active-emerald');
+          btn.classList.add('active-amber');
+        } else {
+          btn.textContent = '⏱ ' + mins + 'm';
+          btn.classList.remove('active-amber');
+          btn.classList.add('active-emerald');
+        }
+      }
+
+      function startOrResumeClock() {
+        if (state.sessionStartTs && !state.sessionPaused) {
+          return;
+        }
+        state.sessionStartTs = Date.now();
+        state.sessionPaused = false;
+        saveState();
+        updateSessionClockUI();
+      }
+
+      function pauseClock() {
+        if (!state.sessionStartTs || state.sessionPaused) return;
+        state.sessionElapsedMs = (state.sessionElapsedMs || 0) + Math.max(0, Date.now() - state.sessionStartTs);
+        state.sessionStartTs = null;
+        state.sessionPaused = true;
+        saveState();
+        updateSessionClockUI();
+      }
+
+      function resetClock() {
+        state.sessionStartTs = null;
+        state.sessionElapsedMs = 0;
+        state.sessionPaused = false;
+        updateSessionClockUI();
       }
 
       // ---------- Swap Modal ----------
@@ -1829,9 +1923,10 @@
 
         const now = new Date();
         const endTime = now.toTimeString().slice(0, 5);
-        const startObj = state.sessionStartTs ? new Date(state.sessionStartTs) : new Date(now.getTime() - 40 * 60000);
+        const totalActiveMs = getActiveElapsedMs();
+        const durationMins = totalActiveMs > 0 ? Math.max(1, Math.round(totalActiveMs / 60000)) : 40;
+        const startObj = new Date(now.getTime() - durationMins * 60000);
         const startTime = startObj.toTimeString().slice(0, 5);
-        const durationMins = Math.max(5, Math.round((now.getTime() - startObj.getTime()) / 60000));
         const todayLocal = getLocalDateString(now);
 
         completed.forEach((item, idx) => {
@@ -1853,10 +1948,9 @@
           delete state.activeSession[ex.id];
           if (state.todaySwaps) delete state.todaySwaps[ex.id];
         });
-        state.sessionStartTs = null;
+        resetClock();
         stopRest();
         saveState();
-        updateSessionClockUI();
         showToast('Saved ' + splitName + ' (' + todayLocal + ', ' + durationMins + 'm)!');
         state.activeTab = state.workoutMode === 'home' ? 'progress' : 'history';
         render();
@@ -1940,8 +2034,18 @@
             ? '<span class="prog-badge ' + (prog.hintType === 'levelup' ? 'levelup' : '') + '">' + prog.hintText + '</span>'
             : '';
 
+          const plateauActionsHtml = (!isTravel && prog.plateauMsg && isBarbell)
+            ? '<div class="plateau-actions">' +
+                '<button type="button" class="plateau-action-btn" data-plateau-ex="' + ex.id + '" data-plateau-delta="1">Apply +1kg Micro-Load</button>' +
+                '<button type="button" class="plateau-action-btn" data-plateau-ex="' + ex.id + '" data-plateau-delta="-2.5">Apply -2.5kg Reset</button>' +
+              '</div>'
+            : '';
+
           const plateauBadgeHtml = (!isTravel && prog.plateauMsg)
-            ? '<div class="plateau-badge ' + (prog.plateauTone === 'amber' ? 'amber' : '') + '">⚠️ ' + prog.plateauMsg + '</div>'
+            ? '<div class="plateau-badge ' + (prog.plateauTone === 'amber' ? 'amber' : '') + '" style="flex-direction:column;align-items:flex-start;">' +
+                '<div>⚠️ ' + prog.plateauMsg + '</div>' +
+                plateauActionsHtml +
+              '</div>'
             : '';
 
           return (
@@ -2067,7 +2171,6 @@
         const inspected = points[selIdx];
         const delta = (inspected && points.length > 1) ? Math.round((inspected.e1rm - points[0].e1rm) * 10) / 10 : 0;
 
-        // Session Tonnage & Duration
         const sMap = new Map();
         homeHist.forEach(h => {
           const k = h.date + '|' + h.split;
@@ -2096,7 +2199,6 @@
             }).join('') +
           '</svg>';
 
-        // Weekly Working Sets (Target 6-12)
         const muscleCounts = { 'Chest': 0, 'Back': 0, 'Quads': 0, 'Hamstrings & Glutes': 0, 'Shoulders': 0, 'Arms': 0 };
         const latestStr = sessions.length ? sessions[sessions.length - 1].date : getLocalDateString();
         const anchorMs = new Date(latestStr + 'T12:00:00').getTime();
@@ -2110,7 +2212,6 @@
           });
         });
 
-        // Body Weight Trend SVG
         let bwCardHtml = '';
         const bwList = Array.isArray(state.bodyWeight) ? state.bodyWeight.slice().sort((a, b) => a.date.localeCompare(b.date)) : [];
         if (bwList.length > 0) {
@@ -2246,7 +2347,7 @@
           '</div>' +
           listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.9)</h3>' +
+            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.11)</h3>' +
             '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
             '<div class="alt-btns">' +
               '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
@@ -2301,12 +2402,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_9.csv';
+        a.download = 'hypertrophy_history_v10_11.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported hypertrophy_history_v10_9.csv');
+        showToast('Exported hypertrophy_history_v10_11.csv');
       }
 
       function render() {
@@ -2341,12 +2442,10 @@
           if (btn.dataset.summaryRange) { state.summaryRange = btn.dataset.summaryRange; saveState(); return render(); }
           if (btn.dataset.chartPt !== undefined) { state.selectedPointIdx = parseInt(btn.dataset.chartPt, 10); return render(); }
 
-          // Open Swap Modal
           if (btn.dataset.openSwap) {
             return openSwapModal(btn.dataset.openSwap);
           }
 
-          // Handle Swap Choice (Today Only vs Permanent)
           if (btn.dataset.swapChoice && btn.dataset.swapScope && activeSwapExId) {
             const choice = btn.dataset.swapChoice;
             const scope = btn.dataset.swapScope;
@@ -2369,13 +2468,29 @@
             }
           }
 
-          // Interactive 5kg / 10kg Barbell Toggle
           if (btn.dataset.toggleBar) {
             const ex = getCurrentExercises().find(e => e.id === btn.dataset.toggleBar);
             if (ex && (ex.bar === 'bar5' || ex.bar === 'bar10')) {
               ex.bar = ex.bar === 'bar5' ? 'bar10' : 'bar5';
               saveState();
               showToast('Switched to ' + (ex.bar === 'bar10' ? '10kg Bar' : '5kg Bar'));
+              return render();
+            }
+          }
+
+          if (btn.dataset.plateauEx) {
+            const exId = btn.dataset.plateauEx;
+            const delta = parseFloat(btn.dataset.plateauDelta);
+            const draft = state.activeSession[exId];
+            if (draft && Array.isArray(draft.sets) && isFinite(delta)) {
+              draft.sets.forEach(s => {
+                if (!s.done) {
+                  s.weight = Math.max(0, Math.round((s.weight + delta) * 100) / 100);
+                }
+              });
+              draft.manual = true;
+              saveState();
+              showToast((delta > 0 ? '+' : '') + delta + 'kg applied to uncompleted sets!');
               return render();
             }
           }
@@ -2387,21 +2502,26 @@
             const delta = parseFloat(btn.dataset.stepDelta);
             if (btn.dataset.stepField === 'weight') s.weight = Math.max(0, Math.round((s.weight + delta) * 100) / 100);
             else s.reps = Math.max(0, s.reps + delta);
+            draft.manual = true;
             saveState();
             return render();
           }
+
           if (btn.dataset.doneEx) {
             const draft = state.activeSession[btn.dataset.doneEx];
             const s = draft && draft.sets[parseInt(btn.dataset.doneIdx, 10)];
             if (!s) return;
             s.done = !s.done;
             if (s.done) {
-              if (!state.sessionStartTs) { state.sessionStartTs = Date.now(); updateSessionClockUI(); }
+              if (!state.sessionStartTs || state.sessionPaused) {
+                startOrResumeClock();
+              }
               startRest(state.workoutMode === 'travel' ? 60 : 120);
             }
             saveState();
             return render();
           }
+
           if (btn.dataset.delDate && btn.dataset.delSplit) {
             const dd = btn.dataset.delDate, ds = btn.dataset.delSplit;
             document.getElementById('confirm-modal-title').textContent = 'Delete Session?';
@@ -2415,6 +2535,7 @@
             document.getElementById('confirm-backdrop').classList.add('open');
             return;
           }
+
           if (btn.dataset.delBwDate) {
             const bwd = btn.dataset.delBwDate;
             state.bodyWeight = (state.bodyWeight || []).filter(e => e.date !== bwd);
@@ -2422,6 +2543,7 @@
             showToast('Removed weigh-in (' + formatShortDate(bwd) + ')');
             return render();
           }
+
           if (btn.id === 'confirm-modal-ok') {
             document.getElementById('confirm-backdrop').classList.remove('open');
             if (pendingConfirmCallback) { const cb = pendingConfirmCallback; pendingConfirmCallback = null; cb(); }
@@ -2479,12 +2601,57 @@
               showToast('Plates saved!');
               render();
               break;
-            case 'open-clock':
-              document.getElementById('clock-modal-desc').textContent = state.sessionStartTs ? 'Timer running.' : 'Starts automatically on your first completed set.';
+            case 'open-clock': {
+              const elapsedMs = getActiveElapsedMs();
+              const mins = Math.max(0, Math.round(elapsedMs / 60000));
+              const desc = document.getElementById('clock-modal-desc');
+              const primaryBtn = document.getElementById('clock-primary-btn');
+              const pauseBtn = document.getElementById('clock-pause-btn');
+              if (state.sessionPaused) {
+                desc.textContent = 'Paused at ' + mins + 'm. Resume to keep timing without counting break time.';
+                primaryBtn.textContent = 'Resume Session';
+                pauseBtn.disabled = true;
+                pauseBtn.style.opacity = '0.5';
+              } else if (state.sessionStartTs) {
+                desc.textContent = 'Running (' + mins + 'm active). Pause freezes elapsed duration.';
+                primaryBtn.textContent = 'Running';
+                pauseBtn.disabled = false;
+                pauseBtn.style.opacity = '1';
+              } else {
+                desc.textContent = 'Starts automatically on your first completed set, or tap Start Session now.';
+                primaryBtn.textContent = 'Start Session';
+                pauseBtn.disabled = true;
+                pauseBtn.style.opacity = '0.5';
+              }
               document.getElementById('clock-backdrop').classList.add('open');
               break;
-            case 'start-clock': state.sessionStartTs = Date.now(); saveState(); updateSessionClockUI(); document.getElementById('clock-backdrop').classList.remove('open'); break;
-            case 'clear-clock': state.sessionStartTs = null; saveState(); updateSessionClockUI(); document.getElementById('clock-backdrop').classList.remove('open'); break;
+            }
+            case 'start-or-resume-clock':
+              startOrResumeClock();
+              document.getElementById('clock-backdrop').classList.remove('open');
+              showToast('Session timer running');
+              break;
+            case 'pause-clock':
+              pauseClock();
+              document.getElementById('clock-backdrop').classList.remove('open');
+              showToast('Session timer paused');
+              break;
+            case 'discard-session':
+              document.getElementById('clock-backdrop').classList.remove('open');
+              document.getElementById('confirm-modal-title').textContent = 'Discard Current Draft?';
+              document.getElementById('confirm-modal-msg').textContent = 'Reset the timer and uncheck/reset all draft sets for ' + getCurrentSplitName() + '? Saved history will not be affected.';
+              pendingConfirmCallback = () => {
+                getCurrentExercises().forEach(ex => {
+                  delete state.activeSession[ex.id];
+                });
+                resetClock();
+                stopRest();
+                saveState();
+                showToast('Draft discarded');
+                render();
+              };
+              document.getElementById('confirm-backdrop').classList.add('open');
+              break;
             case 'toggle-readiness':
               state.readiness = state.readiness === 'normal' ? 'deload' : 'normal';
               const rb = document.getElementById('readiness-btn');
@@ -2533,6 +2700,7 @@
             if (s && !isNaN(v)) {
               if (t.dataset.directField === 'weight') s.weight = Math.max(0, v);
               else s.reps = Math.max(0, Math.round(v));
+              draft.manual = true;
               saveState();
             }
           } else if (t.id === 'chart-ex-select') {
