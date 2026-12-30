@@ -364,6 +364,117 @@
       transform: scale(0.96);
     }
 
+    .ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .icon-btn.active {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: #93c5fd;
+    }
+
+    .effort-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(38, 53, 84, 0.55);
+      flex-wrap: wrap;
+    }
+
+    .effort-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+
+    .effort-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .effort-pill.active-easy {
+      background: var(--emerald-dim);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .effort-pill.active-target {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: #93c5fd;
+    }
+
+    .effort-pill.active-grind {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .hist-peek {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      margin-bottom: 9px;
+      font-size: 11px;
+    }
+
+    .hist-peek-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(38, 53, 84, 0.45);
+    }
+
+    .hist-peek-row:first-child {
+      border-top: none;
+    }
+
+    .adjust-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: #dbeafe;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
     .swap-badge {
       display: inline-block;
       font-size: 9.5px;
@@ -1075,7 +1186,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • v10.11</p>
+          <p>Double Progression • v10.13</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
@@ -1173,9 +1284,11 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '10.11';
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_11';
+      const APP_VERSION = '10.13';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_13';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_12',
+        'hypertrophy_tracker_v10_11',
         'hypertrophy_tracker_v10_10',
         'hypertrophy_tracker_v10_9',
         'hypertrophy_tracker_v10_8',
@@ -1442,7 +1555,8 @@
         sessionPaused: false,
         selectedChartEx: 'Barbell Flat Bench Press',
         selectedPointIdx: null,
-        summaryRange: '4W'
+        summaryRange: '4W',
+        expandedHist: {}
       };
 
       let restInterval = null;
@@ -1672,6 +1786,38 @@
         return (state.todaySwaps && state.todaySwaps[ex.id]) ? state.todaySwaps[ex.id] : ex.name;
       }
 
+      const BODYWEIGHT_EXERCISES = new Set([
+        'Weighted / Bodyweight Chin-Ups',
+        'Neutral / Overhand Pull-Ups'
+      ]);
+
+      function getClosestBodyWeight(dateIso) {
+        const bwList = Array.isArray(state.bodyWeight) ? state.bodyWeight : [];
+        if (bwList.length === 0) return 73.4;
+        const targetMs = new Date(dateIso + 'T12:00:00').getTime();
+        let best = bwList[0];
+        let bestDiff = Math.abs(new Date(best.date + 'T12:00:00').getTime() - targetMs);
+        for (let i = 1; i < bwList.length; i++) {
+          const diff = Math.abs(new Date(bwList[i].date + 'T12:00:00').getTime() - targetMs);
+          if (diff < bestDiff) {
+            best = bwList[i];
+            bestDiff = diff;
+          }
+        }
+        return Number(best.weight) || 73.4;
+      }
+
+      function calcE1RM(entry) {
+        const reps = Array.isArray(entry.reps) && entry.reps.length ? entry.reps : [1];
+        const best = Math.max(...reps);
+        const added = Number(entry.weight) || 0;
+        if (BODYWEIGHT_EXERCISES.has(entry.exercise)) {
+          const totalLoad = getClosestBodyWeight(entry.date) + added;
+          return Math.round(totalLoad * (1 + best / 30) * 10) / 10;
+        }
+        return added > 0 ? Math.round(added * (1 + best / 30) * 10) / 10 : best;
+      }
+
       function getExerciseHistory(exName, modeFilter) {
         return state.history
           .filter(h => h.exercise === exName && (!modeFilter || (h.mode || 'home') === modeFilter))
@@ -1693,12 +1839,19 @@
           const lastReps = Array.isArray(last.reps) && last.reps.length > 0 ? last.reps : [ex.minReps];
           const allMaxed = lastReps.length >= ex.sets && lastReps.every(r => r >= ex.maxReps);
 
-          if (allMaxed && ex.step > 0) {
+          const lastEffort = last.effort || '';
+          if (allMaxed && ex.step > 0 && lastEffort !== 'grind') {
             targetW = Math.round((lastW + ex.step) * 100) / 100;
             targetReps = ex.minReps;
             perSetTargets = Array(ex.sets).fill(ex.minReps);
             hintText = '↗ +' + ex.step + 'kg';
             hintType = 'levelup';
+          } else if (allMaxed && lastEffort === 'grind') {
+            targetW = lastW;
+            perSetTargets = Array(ex.sets).fill(ex.maxReps);
+            targetReps = ex.maxReps;
+            hintText = '⏸ Hold (Grind)';
+            hintType = 'rep';
           } else {
             targetW = lastW;
             // Dynamic Per-Set Progression: each set pushes +1 rep from its own last logged rep
@@ -1911,7 +2064,8 @@
             completed.push({
               exercise: getDisplayExerciseName(ex),
               weight: doneSets[0].weight,
-              reps: doneSets.map(s => s.reps)
+              reps: doneSets.map(s => s.reps),
+              effort: draft.effort || ''
             });
           }
         });
@@ -1940,6 +2094,7 @@
             startTime,
             endTime,
             durationMins,
+            effort: item.effort || undefined,
             mode: state.workoutMode
           });
         });
@@ -2026,9 +2181,10 @@
             '</div>'
           )).join('');
 
+          const plateLabel = (ex.bar === 'db1') ? (plateInfo.text + ' • Per DB') : plateInfo.text;
           const platePillHtml = isBarbell
-            ? '<button type="button" class="plate-pill clickable" data-toggle-bar="' + ex.id + '">' + plateInfo.text + ' ⇄</button>'
-            : '<div class="plate-pill">' + plateInfo.text + '</div>';
+            ? '<button type="button" class="plate-pill clickable" data-toggle-bar="' + ex.id + '">' + plateLabel + ' ⇄</button>'
+            : '<div class="plate-pill">' + plateLabel + '</div>';
 
           const progBadgeHtml = prog.hintText
             ? '<span class="prog-badge ' + (prog.hintType === 'levelup' ? 'levelup' : '') + '">' + prog.hintText + '</span>'
@@ -2048,8 +2204,38 @@
               '</div>'
             : '';
 
+          const isHistOpen = !!(state.expandedHist && state.expandedHist[ex.id]);
+          const histPeekHtml = isHistOpen
+            ? '<div class="hist-peek">' +
+                (hist.length
+                  ? hist.slice(-5).reverse().map(h =>
+                      '<div class="hist-peek-row"><span>' + formatShortDate(h.date) + (h.effort ? ' • ' + h.effort : '') + '</span><strong>' + h.weight + 'kg × [' + h.reps.join(', ') + ']</strong></div>'
+                    ).join('')
+                  : '<div style="color:var(--muted);">No previous logs yet.</div>') +
+              '</div>'
+            : '';
+
+          const adjustPromptHtml = (draft.pendingAdjust && draft.sets.some(s => !s.done))
+            ? '<div class="adjust-banner">' +
+                '<span>Adjust remaining sets by ' + (draft.pendingAdjust > 0 ? '+' : '') + draft.pendingAdjust + ' rep?</span>' +
+                '<div style="display:flex;gap:5px;">' +
+                  '<button type="button" class="plateau-action-btn" data-adjust-ex="' + ex.id + '" data-adjust-delta="' + draft.pendingAdjust + '">Apply</button>' +
+                  '<button type="button" class="mini-btn" data-dismiss-adjust="' + ex.id + '">✕</button>' +
+                '</div>' +
+              '</div>'
+            : '';
+
+          const curEffort = draft.effort || '';
+          const effortRowHtml =
+            '<div class="effort-row">' +
+              '<span class="effort-lbl">Effort:</span>' +
+              '<button type="button" class="effort-pill ' + (curEffort === 'easy' ? 'active-easy' : '') + '" data-effort-ex="' + ex.id + '" data-effort-val="easy">Easy</button>' +
+              '<button type="button" class="effort-pill ' + (curEffort === 'target' ? 'active-target' : '') + '" data-effort-ex="' + ex.id + '" data-effort-val="target">On Target</button>' +
+              '<button type="button" class="effort-pill ' + (curEffort === 'grind' ? 'active-grind' : '') + '" data-effort-ex="' + ex.id + '" data-effort-val="grind">Grind</button>' +
+            '</div>';
+
           return (
-            '<div class="card">' +
+            '<div class="card" id="ex-card-' + ex.id + '">' +
               '<div class="ex-header">' +
                 '<div>' +
                   '<div class="tag-row">' +
@@ -2061,12 +2247,18 @@
                   '<h3 class="ex-title">' + displayName + '</h3>' +
                   '<div class="ex-sub">' + subText + '</div>' +
                 '</div>' +
-                '<button type="button" class="swap-btn" data-open-swap="' + ex.id + '">⇄ Swap</button>' +
+                '<div class="ex-actions">' +
+                  '<button type="button" class="icon-btn ' + (isHistOpen ? 'active' : '') + '" data-toggle-hist="' + ex.id + '" title="Last 5 sessions">📊</button>' +
+                  '<button type="button" class="swap-btn" data-open-swap="' + ex.id + '">⇄ Swap</button>' +
+                '</div>' +
               '</div>' +
               (!isTravel
                 ? '<div class="meta-pills">' + platePillHtml + (warmupText ? '<div class="warmup-pill">' + warmupText + '</div>' : '') + plateauBadgeHtml + '</div>'
                 : '') +
+              histPeekHtml +
+              adjustPromptHtml +
               '<div class="set-list">' + setsHtml + '</div>' +
+              effortRowHtml +
             '</div>'
           );
         }).join('');
@@ -2102,13 +2294,14 @@
           .filter(h => h.exercise === state.selectedChartEx)
           .sort((a, b) => a.date.localeCompare(b.date))
           .map(h => {
-            const best = Math.max(...h.reps);
-            const e1 = h.weight > 0 ? Math.round(h.weight * (1 + best / 30) * 10) / 10 : best;
+            const e1 = calcE1RM(h);
+            const isBw = BODYWEIGHT_EXERCISES.has(h.exercise);
+            const bwSuffix = isBw ? ' (+' + getClosestBodyWeight(h.date).toFixed(1) + 'kg BW)' : '';
             return {
               date: formatShortDate(h.date),
               fullDate: h.date,
               e1rm: e1,
-              setText: h.weight + 'kg × [' + h.reps.join(', ') + ']'
+              setText: h.weight + 'kg × [' + h.reps.join(', ') + ']' + bwSuffix
             };
           });
 
@@ -2347,12 +2540,16 @@
           '</div>' +
           listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.11)</h3>' +
-            '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
-            '<div class="alt-btns">' +
-              '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
-              '<button type="button" class="btn-solid" data-action="import-json">Import JSON</button>' +
+            '<div class="chart-header" style="margin-bottom:6px;">' +
+              '<h3 class="chart-title">Backup &amp; Restore JSON (v10.13)</h3>' +
+              '<span style="font-size:10px;color:var(--muted);">' + (state.lastBackupDate ? ('Last: ' + formatShortDate(state.lastBackupDate)) : 'No backup yet') + '</span>' +
             '</div>' +
+            '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
+            '<div class="alt-btns" style="margin-bottom:6px;">' +
+              '<button type="button" class="btn-outline" data-action="export-json">Copy JSON</button>' +
+              '<button type="button" class="btn-outline" data-action="download-json">Download .json</button>' +
+            '</div>' +
+            '<button type="button" class="btn-solid" style="width:100%;" data-action="import-json">Import JSON</button>' +
           '</div>'
         );
       }
@@ -2379,7 +2576,7 @@
           lines.push('**Body Weight Avg (recent ' + recentBw.length + '):** ' + avgBw + ' kg');
         }
         byEx.forEach((arr, name) => {
-          const e1 = h => Math.round((h.weight > 0 ? h.weight * (1 + Math.max(...h.reps) / 30) : Math.max(...h.reps)) * 10) / 10;
+          const e1 = h => calcE1RM(h);
           const first = e1(arr[0]), last = e1(arr[arr.length - 1]), peak = Math.max(...arr.map(e1));
           lines.push('- **' + name + ':** ' + first + ' → Peak ' + peak + ' → ' + last + ' kg');
         });
@@ -2394,7 +2591,7 @@
       function exportCsv() {
         const header = 'date,split,exercise,weight_kg,reps,e1rm,duration_mins';
         const rows = state.history.slice().sort((a, b) => a.date.localeCompare(b.date)).map(h => {
-          const e1 = h.weight > 0 ? Math.round(h.weight * (1 + Math.max(...h.reps) / 30) * 10) / 10 : Math.max(...h.reps);
+          const e1 = calcE1RM(h);
           const esc = s => '"' + String(s || '').replace(/"/g, '""') + '"';
           return [h.date, esc(h.split), esc(h.exercise), h.weight, esc(h.reps.join(' ')), e1, h.durationMins || ''].join(',');
         });
@@ -2402,12 +2599,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_11.csv';
+        a.download = 'hypertrophy_history_v10_13.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported hypertrophy_history_v10_11.csv');
+        showToast('Exported hypertrophy_history_v10_13.csv');
       }
 
       function render() {
@@ -2507,16 +2704,89 @@
             return render();
           }
 
+          if (btn.dataset.toggleHist) {
+            const exId = btn.dataset.toggleHist;
+            if (!state.expandedHist) state.expandedHist = {};
+            state.expandedHist[exId] = !state.expandedHist[exId];
+            return render();
+          }
+
+          if (btn.dataset.effortEx && btn.dataset.effortVal) {
+            const draft = state.activeSession[btn.dataset.effortEx];
+            if (draft) {
+              draft.effort = draft.effort === btn.dataset.effortVal ? '' : btn.dataset.effortVal;
+              saveState();
+              return render();
+            }
+          }
+
+          if (btn.dataset.adjustEx) {
+            const draft = state.activeSession[btn.dataset.adjustEx];
+            const delta = parseInt(btn.dataset.adjustDelta, 10);
+            if (draft && isFinite(delta)) {
+              draft.sets.forEach(st => {
+                if (!st.done) st.reps = Math.max(1, st.reps + delta);
+              });
+              draft.pendingAdjust = 0;
+              draft.manual = true;
+              saveState();
+              showToast('Remaining sets adjusted (' + (delta > 0 ? '+' : '') + delta + 'r)');
+              return render();
+            }
+          }
+
+          if (btn.dataset.dismissAdjust) {
+            const draft = state.activeSession[btn.dataset.dismissAdjust];
+            if (draft) {
+              draft.pendingAdjust = 0;
+              saveState();
+              return render();
+            }
+          }
+
           if (btn.dataset.doneEx) {
-            const draft = state.activeSession[btn.dataset.doneEx];
-            const s = draft && draft.sets[parseInt(btn.dataset.doneIdx, 10)];
+            const exId = btn.dataset.doneEx;
+            const sIdx = parseInt(btn.dataset.doneIdx, 10);
+            const draft = state.activeSession[exId];
+            const s = draft && draft.sets[sIdx];
             if (!s) return;
             s.done = !s.done;
             if (s.done) {
               if (!state.sessionStartTs || state.sessionPaused) {
                 startOrResumeClock();
               }
-              startRest(state.workoutMode === 'travel' ? 60 : 120);
+              const exercises = getCurrentExercises();
+              const exObj = exercises.find(e => e.id === exId);
+              // Intra-session adjustment prompt on Set 1 if missed/beat target by 2+ reps
+              if (sIdx === 0 && exObj) {
+                const hist = getExerciseHistory(getDisplayExerciseName(exObj), state.workoutMode);
+                const prog = analyzeProgression(exObj, hist);
+                const target0 = (prog.perSetTargets && prog.perSetTargets[0] !== undefined) ? prog.perSetTargets[0] : prog.targetReps;
+                const diff = s.reps - target0;
+                if (diff <= -2) {
+                  draft.pendingAdjust = -1;
+                } else if (diff >= 2) {
+                  draft.pendingAdjust = 1;
+                } else {
+                  draft.pendingAdjust = 0;
+                }
+              }
+              // Superset auto-jump & paired rest
+              const restSec = exObj ? (exObj.rest || 120) : 120;
+              startRest(state.workoutMode === 'travel' ? Math.min(restSec, 90) : restSec);
+              saveState();
+              render();
+              if (exObj && /^Superset [A-Z]1$/.test(exObj.block)) {
+                const pairBlock = exObj.block.replace(/1$/, '2');
+                const nextEx = exercises.find(e => e.block === pairBlock);
+                if (nextEx) {
+                  setTimeout(() => {
+                    const cardEl = document.getElementById('ex-card-' + nextEx.id);
+                    if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 120);
+                }
+              }
+              return;
             }
             saveState();
             return render();
@@ -2665,7 +2935,26 @@
               const box = document.getElementById('json-io-box');
               box.value = JSON.stringify({ version: APP_VERSION, gym: state.gym, workouts: state.workouts, history: state.history, bodyWeight: state.bodyWeight }, null, 2);
               box.select();
+              state.lastBackupDate = getLocalDateString();
+              saveState();
               try { document.execCommand('copy'); showToast('Backup JSON copied!'); } catch (err) {}
+              break;
+            }
+            case 'download-json': {
+              const payload = JSON.stringify({ version: APP_VERSION, gym: state.gym, workouts: state.workouts, history: state.history, bodyWeight: state.bodyWeight }, null, 2);
+              const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'hypertrophy_backup_v10_13.json';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              state.lastBackupDate = getLocalDateString();
+              saveState();
+              showToast('Downloaded hypertrophy_backup_v10_13.json');
+              render();
               break;
             }
             case 'import-json': {
