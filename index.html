@@ -306,6 +306,43 @@
       border-radius: 6px;
     }
 
+    .prog-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .prog-badge.levelup {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: #93c5fd;
+    }
+
+    .plateau-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      width: 100%;
+      background: var(--purple-dim);
+      border: 1px solid var(--purple-border);
+      color: #ddd6fe;
+    }
+
+    .plateau-badge.amber {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: #fde68a;
+    }
+
     .swap-badge {
       display: inline-block;
       font-size: 9.5px;
@@ -1017,7 +1054,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>HYPERTROPHY TRACKER</h1>
-          <p>Double Progression • v10.8</p>
+          <p>Double Progression • v10.9</p>
         </div>
         <div class="header-controls">
           <button type="button" class="pill-btn" id="session-clock-btn" data-action="open-clock">⏱ Ready</button>
@@ -1114,9 +1151,10 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '10.8';
-      const STORAGE_KEY = 'hypertrophy_tracker_v10_8';
+      const APP_VERSION = '10.9';
+      const STORAGE_KEY = 'hypertrophy_tracker_v10_9';
       const LEGACY_KEYS = [
+        'hypertrophy_tracker_v10_8',
         'hypertrophy_tracker_v10_7',
         'hypertrophy_tracker_v10_6',
         'hypertrophy_tracker_v10_5',
@@ -1526,7 +1564,7 @@
         t._timer = setTimeout(() => t.classList.remove('show'), 2500);
       }
 
-      // ---------- Plate Math, Warm-Up Guidance & Helpers ----------
+      // ---------- Plate Math, Warm-Up Guidance & Progression Helpers ----------
       function solvePlates(totalWeight, barKey) {
         const barObj = state.gym.bars[barKey] || state.gym.bars.none;
         if (!barKey || barKey === 'none' || barObj.weight === 0) {
@@ -1556,7 +1594,7 @@
         const barW = isBar ? (state.gym.bars[ex.bar]?.weight || 5) : 0;
         const parts = [];
         if (isBar) {
-          parts.push('Bar (' + barW + 'kg) × 8');
+          parts.push('Bar (' + barW + 'kg) × 10');
         }
         const w50 = round2_5(workingWeight * 0.5);
         const w75 = round2_5(workingWeight * 0.75);
@@ -1597,22 +1635,77 @@
           .sort((a, b) => a.date.localeCompare(b.date));
       }
 
+      // Computes double-progression recommendation & plateau/micro-load insight
+      function analyzeProgression(ex, hist) {
+        let targetW = typeof ex.starterWeight === 'number' ? ex.starterWeight : 0;
+        let targetReps = ex.minReps;
+        let hintText = '';
+        let hintType = 'rep'; // 'rep' | 'levelup'
+        let plateauMsg = '';
+        let plateauTone = 'purple'; // 'purple' | 'amber'
+
+        if (hist.length > 0) {
+          const last = hist[hist.length - 1];
+          const lastW = Number(last.weight) || 0;
+          const lastReps = Array.isArray(last.reps) && last.reps.length > 0 ? last.reps : [ex.minReps];
+          const allMaxed = lastReps.length >= ex.sets && lastReps.every(r => r >= ex.maxReps);
+          const minRep = Math.min(...lastReps);
+
+          if (allMaxed && ex.step > 0) {
+            // Level Up: all sets hit maxReps -> bump weight and reset to minReps
+            targetW = Math.round((lastW + ex.step) * 100) / 100;
+            targetReps = ex.minReps;
+            hintText = '↗ +' + ex.step + 'kg';
+            hintType = 'levelup';
+          } else {
+            // Rep Progression: hold weight and push +1 rep above the lowest set
+            targetW = lastW;
+            targetReps = Math.min(ex.maxReps, Math.max(ex.minReps, minRep + 1));
+            hintText = '↗ Target: ' + targetReps + 'r';
+            hintType = 'rep';
+          }
+
+          // Plateau / Micro-load detection across the last 3 sessions
+          if (hist.length >= 3 && !(allMaxed && ex.step === 0)) {
+            const recent3 = hist.slice(-3);
+            const sameWeight = recent3.every(s => Number(s.weight) === lastW);
+            if (sameWeight) {
+              const e1rms = recent3.map(s => {
+                const best = Math.max(...s.reps);
+                return s.weight > 0 ? s.weight * (1 + best / 30) : best;
+              });
+              const totals = recent3.map(s => s.reps.reduce((a, b) => a + b, 0));
+              const e1Flat = e1rms[2] <= e1rms[0] + 0.01 && e1rms[2] <= e1rms[1] + 0.01;
+              const totFlat = totals[2] <= totals[0] && totals[2] <= totals[1];
+
+              if (e1Flat && totFlat) {
+                const isBarbell = ex.bar === 'bar5' || ex.bar === 'bar10';
+                if (isBarbell) {
+                  plateauMsg = 'Plateau (3 sessions): Micro-load (+1kg w/ 0.5kg plates) or minor reset (-2.5kg)';
+                  plateauTone = 'amber';
+                } else {
+                  plateauMsg = 'Plateau (3 sessions): Hold weight, push +1 rep per set';
+                  plateauTone = 'purple';
+                }
+              }
+            }
+          }
+        }
+
+        return { targetW, targetReps, hintText, hintType, plateauMsg, plateauTone };
+      }
+
       function ensureExerciseDraft(ex) {
         const modeFilter = state.workoutMode;
         const activeName = getDisplayExerciseName(ex);
         const hist = getExerciseHistory(activeName, modeFilter);
         const isDeload = state.readiness === 'deload';
         const effectiveSets = isDeload ? Math.max(1, Math.ceil(ex.sets * 0.5)) : ex.sets;
+        const prog = analyzeProgression(ex, hist);
 
         if (!state.activeSession[ex.id] || state.activeSession[ex.id].sets.length !== effectiveSets) {
-          let targetW = typeof ex.starterWeight === 'number' ? ex.starterWeight : 0;
-          let targetReps = ex.minReps;
-          if (hist.length > 0) {
-            const last = hist[hist.length - 1];
-            targetW = Number(last.weight) || 0;
-            const avgR = Math.round(last.reps.reduce((a, b) => a + b, 0) / last.reps.length);
-            targetReps = Math.min(ex.maxReps, Math.max(ex.minReps, avgR));
-          }
+          let targetW = prog.targetW;
+          let targetReps = prog.targetReps;
           if (isDeload && targetW > 0) {
             targetW = Math.round((targetW * 0.9) / 2.5) * 2.5;
           }
@@ -1813,6 +1906,7 @@
           const displayName = getDisplayExerciseName(ex);
           const isSwappedToday = !!(state.todaySwaps && state.todaySwaps[ex.id]);
           const hist = getExerciseHistory(displayName, state.workoutMode);
+          const prog = analyzeProgression(ex, hist);
           const subText = hist.length
             ? 'Last (' + formatShortDate(hist[hist.length - 1].date) + '): ' + hist[hist.length - 1].weight + 'kg × [' + hist[hist.length - 1].reps.join(', ') + ']'
             : 'Target: ' + ex.minReps + '–' + ex.maxReps + ' reps';
@@ -1842,6 +1936,14 @@
             ? '<button type="button" class="plate-pill clickable" data-toggle-bar="' + ex.id + '">' + plateInfo.text + ' ⇄</button>'
             : '<div class="plate-pill">' + plateInfo.text + '</div>';
 
+          const progBadgeHtml = prog.hintText
+            ? '<span class="prog-badge ' + (prog.hintType === 'levelup' ? 'levelup' : '') + '">' + prog.hintText + '</span>'
+            : '';
+
+          const plateauBadgeHtml = (!isTravel && prog.plateauMsg)
+            ? '<div class="plateau-badge ' + (prog.plateauTone === 'amber' ? 'amber' : '') + '">⚠️ ' + prog.plateauMsg + '</div>'
+            : '';
+
           return (
             '<div class="card">' +
               '<div class="ex-header">' +
@@ -1849,6 +1951,7 @@
                   '<div class="tag-row">' +
                     '<span class="ex-tag ' + (isTravel ? 'travel' : '') + '">' + ex.block + ' • ' + draft.sets.length + '×' + ex.minReps + '–' + ex.maxReps + '</span>' +
                     '<span class="loc-tag">' + ex.loc + '</span>' +
+                    progBadgeHtml +
                     (isSwappedToday ? '<span class="swap-badge">Today</span>' : '') +
                   '</div>' +
                   '<h3 class="ex-title">' + displayName + '</h3>' +
@@ -1857,7 +1960,7 @@
                 '<button type="button" class="swap-btn" data-open-swap="' + ex.id + '">⇄ Swap</button>' +
               '</div>' +
               (!isTravel
-                ? '<div class="meta-pills">' + platePillHtml + (warmupText ? '<div class="warmup-pill">' + warmupText + '</div>' : '') + '</div>'
+                ? '<div class="meta-pills">' + platePillHtml + (warmupText ? '<div class="warmup-pill">' + warmupText + '</div>' : '') + plateauBadgeHtml + '</div>'
                 : '') +
               '<div class="set-list">' + setsHtml + '</div>' +
             '</div>'
@@ -2143,7 +2246,7 @@
           '</div>' +
           listHtml +
           '<div class="card">' +
-            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.8)</h3>' +
+            '<h3 class="chart-title" style="margin-bottom:6px;">Backup &amp; Restore JSON (v10.9)</h3>' +
             '<textarea id="json-io-box" class="json-box" placeholder="Tap Export JSON or paste backup JSON here..."></textarea>' +
             '<div class="alt-btns">' +
               '<button type="button" class="btn-outline" data-action="export-json">Export JSON</button>' +
@@ -2198,12 +2301,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'hypertrophy_history_v10_8.csv';
+        a.download = 'hypertrophy_history_v10_9.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Exported hypertrophy_history_v10_8.csv');
+        showToast('Exported hypertrophy_history_v10_9.csv');
       }
 
       function render() {
